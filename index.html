@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Skribbl Game v2</title>
+<title>Skribbl Game v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <style>
 :root{
   --blue-950:#0a1e52; --blue-900:#102a6e; --blue-800:#173a8f; --blue-700:#1f4bb3;
@@ -662,6 +663,67 @@ button{min-height:44px}
   .overlay-card .ov-av svg{width:56px;height:56px}
   .react-btn{min-height:48px}
 }
+
+/* ===== v3 private rooms ===== */
+.btn-join{font-size:clamp(1.12rem,5vw,1.25rem);background:linear-gradient(180deg,#38d6c4,#14a89a);box-shadow:0 7px 0 #0c7a6e,0 20px 34px rgba(20,168,154,.4)}
+.btn-join:active{box-shadow:0 2px 0 #0c7a6e}
+.join-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;margin-top:14px}
+.join-row .field{text-transform:uppercase;letter-spacing:.14em;text-align:center;font-size:1.15rem;min-height:56px}
+.join-row .big-btn{margin-top:0}
+.link-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-weight:900;
+  font-size:.95rem;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px 10px}
+.link-btn:hover{color:#fff}
+.room-card{padding:24px;margin-top:20px}
+.room-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.room-head h2{font-family:"Fredoka","Nunito",system-ui,sans-serif;margin:0;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.1}
+.room-status{color:var(--muted);font-weight:800;margin:6px 0 0;max-width:560px;line-height:1.45}
+.room-status.error{color:#ffb3c1}
+.code-zone{margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:16px}
+.code-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.code-label{font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2)}
+.room-code{font-family:"Fredoka","Nunito",system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,9vw,3.4rem);
+  letter-spacing:.18em;line-height:1;color:var(--yellow);text-shadow:0 4px 0 rgba(8,4,36,.5)}
+.code-actions{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto;align-items:center}
+.chip-btn{border:1px solid rgba(255,255,255,.28);background:linear-gradient(155deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
+  color:#fff;font-weight:900;border-radius:14px;padding:11px 16px;min-height:48px;transition:all .12s}
+.chip-btn:hover{background:rgba(255,255,255,.22)}
+.chip-btn:active{transform:scale(.96)}
+.chip-btn:disabled{opacity:.45;cursor:not-allowed}
+.invite-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.invite-row .field{font-size:.92rem;font-weight:700}
+.room-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.room-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;min-width:0}
+.room-box h3{font-family:"Fredoka","Nunito",system-ui,sans-serif;margin:0 0 12px;font-size:1.15rem}
+.room-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.room-player{display:flex;align-items:center;gap:10px;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 11px;min-width:0}
+.room-player svg.av{width:40px;height:40px;flex:0 0 40px}
+.room-player .rp-name{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-player .rp-sub{color:var(--muted2);font-size:.78rem;font-weight:800}
+.badge-host{background:var(--yellow);color:#14102e;font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:99px;letter-spacing:.05em;flex:0 0 auto}
+.room-empty{grid-column:1/-1;color:var(--muted);font-weight:800;text-align:center;padding:14px 6px;line-height:1.5}
+.room-note{color:var(--muted);font-weight:700;font-size:.92rem;line-height:1.5;margin:12px 0 0}
+.room-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.room-actions .big-btn{flex:2 1 240px;margin-top:0}
+.room-actions .chip-btn{flex:1 1 160px;min-height:56px;font-size:1.02rem}
+.big-btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.4)}
+.big-btn:disabled::after{display:none}
+.waiting-dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.waiting-dots i{width:7px;height:7px;border-radius:50%;background:var(--yellow);animation:tdot 1s ease-in-out infinite}
+.waiting-dots i:nth-child(2){animation-delay:.15s}.waiting-dots i:nth-child(3){animation-delay:.3s}
+@media(max-width:820px){
+  .room-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .room-card{padding:16px}
+  .join-row{grid-template-columns:minmax(0,1fr)}
+  .code-actions{margin-left:0;width:100%}
+  .code-actions .chip-btn{flex:1 1 30%;padding:11px 8px}
+  .room-players{grid-template-columns:minmax(0,1fr)}
+  .room-box{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){.waiting-dots i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -670,7 +732,7 @@ button{min-height:44px}
 <!-- HOME -->
 <main class="wrap" id="homeScreen">
   <div class="topbar">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Draw. Guess. Repeat.</span><span class="version-badge">v2.0</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Draw. Guess. Repeat.</span><span class="version-badge">v3.0</span></div>
     <div style="display:flex;gap:10px">
       <button class="icon-btn" id="soundBtnHome" aria-label="Toggle sound"></button>
       <a class="icon-btn" href="#howToPlay" aria-label="How to play" style="text-decoration:none">
@@ -712,17 +774,22 @@ button{min-height:44px}
         <div class="trait-labels"><span>Color</span><span>Eyes</span><span>Mouth</span><span>Style</span></div>
       </div>
 
-      <button class="big-btn btn-play" id="playBtn">Play!</button>
-      <button class="big-btn btn-private" id="privateBtn">Custom Game</button>
-      <p class="play-note">You play with <b>5 bots</b>. First guesses and streaks earn bonus points.</p>
+      <button class="big-btn btn-play" id="playBtn">Play with bots</button>
+      <button class="big-btn btn-private" id="createRoomBtn">Create private room</button>
+      <div class="join-row">
+        <input class="field" id="joinCodeInput" type="text" maxlength="8" placeholder="Room code" autocomplete="off" aria-label="Room code">
+        <button class="big-btn btn-join" id="joinRoomBtn">Join room</button>
+      </div>
+      <button class="link-btn" id="privateBtn">Custom bot game settings</button>
+      <p class="play-note">Play solo with <b>5 bots</b>, or create a <b>private room</b> and invite friends with a code or link. The host keeps this tab open while you play.</p>
     </div>
 
     <div class="card modes-card">
       <h2>Game mode</h2>
-      <p class="modes-sub">Everyone gets a turn to draw. The rest guess in the chat.</p>
+      <p class="modes-sub">For bot games. Everyone gets a turn to draw, the rest guess in the chat.</p>
       <div id="modeList"></div>
       <div class="stat-row">
-        <div class="stat"><b>6</b><span>Players</span></div>
+        <div class="stat"><b>2-8</b><span>Friends in room</span></div>
         <div class="stat"><b>90+</b><span>Words</span></div>
         <div class="stat"><b>12</b><span>Tools</span></div>
       </div>
@@ -746,6 +813,7 @@ button{min-height:44px}
       <p><b>skribbl</b> is a drawing and guessing game. One player draws a secret word and everyone else types their guesses.</p>
       <p>Guess fast to get more points. First guesses, hard words and guessing streaks all earn bonus points. The drawer also gets points for every correct guess and every like.</p>
       <p>Bad drawings are fine. That is half the fun.</p>
+      <p>New in v3: <b>private rooms</b>. Create a room, share the code or invite link, and play with up to 8 friends. The room runs friend to friend, so the host keeps their tab open during the game.</p>
     </article>
 
     <article class="card info-card">
@@ -753,6 +821,7 @@ button{min-height:44px}
         <span class="i-ico" style="background:rgba(83,227,61,.18);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
         <h2>What you get</h2>
       </div>
+      <div class="news-item"><span class="tag" style="background:var(--purple);color:#fff">v3</span><div><b>Private rooms with friends</b><span>Create a room, share the code or link, and draw and guess together live. No bots in private rooms.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--yellow);color:var(--ink)">New</span><div><b>Streaks and bonuses</b><span>Guess right turn after turn to build a streak. First guess and hard words pay extra.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--sky);color:#06264d">Tools</span><div><b>Drawing tools</b><span>Brush, spray, star stamp, fill, eraser, shapes, undo, redo and 24 colors.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--pink);color:#fff">React</span><div><b>Reactions that score</b><span>Like, star or fire a drawing. Likes give the drawer bonus points, and bots rate yours too.</span></div></div>
@@ -770,7 +839,7 @@ button{min-height:44px}
     </article>
   </section>
 
-  <footer>Version 2.0. Open the link, enter your name and play. Nothing to install.</footer>
+  <footer>Version 3.0. Play with bots, or create a private room and invite your friends. Nothing to install.</footer>
 </main>
 
 <!-- GAME -->
@@ -848,11 +917,88 @@ button{min-height:44px}
   </div>
 </main>
 
-<!-- PRIVATE ROOM MODAL -->
+
+<!-- PRIVATE ROOM LOBBY -->
+<main class="wrap hidden" id="roomScreen">
+  <div class="topbar">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Private room</span><span class="version-badge">v3.0</span></div>
+    <button class="icon-btn" id="soundBtnRoom" aria-label="Toggle sound"></button>
+  </div>
+
+  <section class="card room-card">
+    <div class="room-head">
+      <div>
+        <h2 id="roomTitle">Your private room</h2>
+        <p class="room-status" id="roomStatus">Connecting...</p>
+      </div>
+    </div>
+
+    <div class="code-zone">
+      <div class="code-row">
+        <div>
+          <div class="code-label">Room code</div>
+          <div class="room-code" id="roomCodeText">------</div>
+        </div>
+        <div class="code-actions">
+          <button class="chip-btn" id="copyCodeBtn" type="button">Copy code</button>
+          <button class="chip-btn" id="copyLinkBtn" type="button">Copy invite link</button>
+          <button class="chip-btn" id="shareRoomBtn" type="button">Share</button>
+        </div>
+      </div>
+      <div class="invite-row">
+        <input class="field" id="inviteLink" type="text" readonly aria-label="Invite link">
+      </div>
+      <p class="room-note">Send the code or the link to your friends. They open the link, enter their name and tap Join room. Keep this tab open while you play, the room lives in the host tab.</p>
+    </div>
+
+    <div class="room-grid">
+      <div class="room-box">
+        <h3 id="roomPlayersTitle">Players (1 of 8)</h3>
+        <div class="room-players" id="roomPlayers"></div>
+        <p class="room-note" id="roomHint">Waiting for friends to join.</p>
+      </div>
+
+      <div class="room-box">
+        <h3>Room settings</h3>
+        <div class="set-grid">
+          <label>Rounds
+            <select class="field" id="rRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>Drawing time
+            <select class="field" id="rTime"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="80" selected>80 seconds</option><option value="120">120 seconds</option></select>
+          </label>
+          <label>Word choices
+            <select class="field" id="rChoices"><option value="2">2 words</option><option value="3" selected>3 words</option><option value="4">4 words</option><option value="5">5 words</option></select>
+          </label>
+          <label>Word pack
+            <select class="field" id="rPack">
+              <option value="mixed">English (Mixed)</option>
+              <option value="easy">English (Easy)</option>
+              <option value="hard">English (Tricky)</option>
+              <option value="animals">Animals</option>
+              <option value="food">Food and Drink</option>
+            </select>
+          </label>
+        </div>
+        <label style="font-weight:900;font-size:.85rem;color:var(--muted);display:block;margin-top:14px">Custom words <span style="color:var(--muted2);font-weight:700">(optional, separate words with commas)</span>
+          <textarea class="field" id="rCustom" placeholder="e.g. biryani, monsoon, auto rickshaw, cricket bat"></textarea>
+        </label>
+        <p class="room-note">Private rooms are friends only, no bots. You need at least 2 players to start. Up to 8 friends can join.</p>
+      </div>
+    </div>
+
+    <div class="room-actions">
+      <button class="big-btn btn-play" id="startRoomBtn" type="button" disabled>Start game</button>
+      <button class="chip-btn" id="leaveRoomBtn" type="button">Leave room</button>
+    </div>
+  </section>
+</main>
+
+<!-- CUSTOM BOT GAME MODAL -->
 <div class="modal-back hidden" id="modalBack">
   <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h2 id="modalTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Custom Game</h2>
-    <p class="sub">Set the rounds, time and words the way you like. Bots fill the other seats, so the game starts at once.</p>
+    <h2 id="modalTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Custom bot game</h2>
+    <p class="sub">Set the rounds, time and words the way you like. Bots fill the other seats, so the game starts at once. For friends, use Create private room instead.</p>
     <div class="set-grid">
       <label>Rounds
         <select class="field" id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
@@ -872,7 +1018,7 @@ button{min-height:44px}
     </label>
     <div class="ov-actions" style="justify-content:stretch">
       <button class="btn btn-ghost" id="modalCancel" type="button" style="flex:1">Cancel</button>
-      <button class="btn btn-green" id="modalStart" type="button" style="flex:2">Start game</button>
+      <button class="btn btn-green" id="modalStart" type="button" style="flex:2">Start bot game</button>
     </div>
   </div>
 </div>
@@ -914,7 +1060,7 @@ const sfx={
 };
 const ICON_SOUND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>';
 const ICON_SOUND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
-function paintSound(){$("#soundBtnHome").innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;$("#soundBtnGame").innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF}
+function paintSound(){$("#soundBtnHome").innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;$("#soundBtnGame").innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;var rb=$("#soundBtnRoom");if(rb)rb.innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF}
 function toggleSound(){soundOn=!soundOn;paintSound();if(soundOn)sfx.pop();toast(soundOn?"Sound on":"Sound off")}
 $("#soundBtnHome").addEventListener("click",toggleSound);
 $("#soundBtnGame").addEventListener("click",toggleSound);
@@ -1305,9 +1451,9 @@ function snapshot(){return canvas.toDataURL()}
 function pushUndo(){undoStack.push(snapshot());if(undoStack.length>30)undoStack.shift();redoStack=[]}
 function restore(data){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,CW,CH);ctx.drawImage(img,0,0)};img.src=data}
 function doAction(a){
-  if(a==="undo"&&undoStack.length){redoStack.push(snapshot());restore(undoStack.pop());sfx.pop()}
-  else if(a==="redo"&&redoStack.length){undoStack.push(snapshot());restore(redoStack.pop());sfx.pop()}
-  else if(a==="clear"){pushUndo();clearCanvas();sfx.pop();toast("Canvas cleared")}
+  if(a==="undo"&&undoStack.length){redoStack.push(snapshot());restore(undoStack.pop());sfx.pop();mpEmit({op:"undo"})}
+  else if(a==="redo"&&redoStack.length){undoStack.push(snapshot());restore(redoStack.pop());sfx.pop();mpEmit({op:"redo"})}
+  else if(a==="clear"){pushUndo();clearCanvas();sfx.pop();toast("Canvas cleared");mpEmit({op:"clear"})}
   else if(a==="download"){
     const aEl=document.createElement("a");aEl.download="skribbl-drawing.png";aEl.href=snapshot();aEl.click();
     toast("Drawing downloaded");
@@ -1340,15 +1486,32 @@ function strokeStyle(){
   ctx.lineCap="round";ctx.lineJoin="round";
 }
 let userCanDraw=false, lastStamp=null;
+let segBatch=[], segTimer=null, shapeLastPt=null, lastShapeEmit=0;
+function mpEmit(op){if(window.mpDrawEmit)mpDrawEmit(op)}
+function mpFlushSeg(final){
+  if(segTimer){clearTimeout(segTimer);segTimer=null}
+  if(!segBatch.length)return;
+  const pts=segBatch;
+  segBatch=(!final&&drawing&&pts.length)?[pts[pts.length-1]]:[];
+  mpEmit({op:"seg",tool:tool,color:brushColor,size:brushSize,pts:pts});
+}
+function mpQueueSeg(pt){
+  segBatch.push([Math.round(pt.x*10)/10,Math.round(pt.y*10)/10,Math.round(brushSize*(0.6+pt.p)*10)/10]);
+  if(segBatch.length>=10)mpFlushSeg(false);
+  else if(!segTimer)segTimer=setTimeout(()=>mpFlushSeg(false),50);
+}
 function sprayAt(pt){
   ctx.fillStyle=brushColor;
-  const r=brushSize*2.3;
+  const r=brushSize*2.3, dots=[];
   for(let i=0;i<30;i++){
     const a=Math.random()*Math.PI*2, d=Math.sqrt(Math.random())*r;
+    const dx=Math.cos(a)*d, dy=Math.sin(a)*d, rr=rand(.8,2.3);
+    dots.push([Math.round((pt.x+dx)*10)/10,Math.round((pt.y+dy)*10)/10,Math.round(rr*10)/10]);
     ctx.beginPath();
-    ctx.arc(pt.x+Math.cos(a)*d,pt.y+Math.sin(a)*d,rand(.8,2.3),0,Math.PI*2);
+    ctx.arc(pt.x+dx,pt.y+dy,rr,0,Math.PI*2);
     ctx.fill();
   }
+  window.__sprayDots=dots;
 }
 function stampAt(pt){
   const R=brushSize*1.9+9, rot=rand(-.25,.25);
@@ -1361,28 +1524,40 @@ function stampAt(pt){
   }
   ctx.closePath(); ctx.fill();
   lastStamp=pt;
+  window.__stampParams={x:Math.round(pt.x*10)/10,y:Math.round(pt.y*10)/10,R:Math.round(R*10)/10,rot:Math.round(rot*1000)/1000,color:brushColor};
 }
 canvas.addEventListener("pointerdown",e=>{
   if(!userCanDraw)return;
   e.preventDefault(); canvas.setPointerCapture(e.pointerId);
   const pt=canvasPt(e);
-  if(tool==="fill"){pushUndo();floodFill(Math.round(pt.x),Math.round(pt.y),brushColor);strokeCount++;sfx.pop();return}
+  if(tool==="fill"){pushUndo();floodFill(Math.round(pt.x),Math.round(pt.y),brushColor);strokeCount++;sfx.pop();mpEmit({op:"fill",x:pt.x,y:pt.y,color:brushColor});return}
   pushUndo(); drawing=true; lastPt=pt; strokeCount++;
-  if(tool==="spray"){sprayAt(pt);return}
-  if(tool==="stamp"){stampAt(pt);sfx.pop();return}
-  if(tool==="line"||tool==="rect"||tool==="circle"){shapeStart=pt;shapeSnap=snapshot();return}
+  if(tool!=="line"&&tool!=="rect"&&tool!=="circle")mpEmit({op:"begin"});
+  if(tool==="spray"){sprayAt(pt);mpEmit({op:"spray",color:brushColor,dots:window.__sprayDots||[]});return}
+  if(tool==="stamp"){stampAt(pt);sfx.pop();mpEmit(Object.assign({op:"stamp"},window.__stampParams));return}
+  if(tool==="line"||tool==="rect"||tool==="circle"){shapeStart=pt;shapeLastPt=pt;shapeSnap=snapshot();mpEmit({op:"shapeStart"});return}
   strokeStyle(); ctx.lineWidth=brushSize*(0.6+pt.p);
   ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+.1,pt.y+.1);ctx.stroke();
+  mpQueueSeg(pt);
 });
 canvas.addEventListener("pointermove",e=>{
   if(!drawing||!userCanDraw)return;
   const pt=canvasPt(e);
-  if(tool==="spray"){sprayAt(pt);lastPt=pt;return}
+  if(tool==="spray"){sprayAt(pt);mpEmit({op:"spray",color:brushColor,dots:window.__sprayDots||[]});lastPt=pt;return}
   if(tool==="stamp"){
-    if(!lastStamp||Math.hypot(pt.x-lastStamp.x,pt.y-lastStamp.y)>brushSize*2.6+16)stampAt(pt);
+    if(!lastStamp||Math.hypot(pt.x-lastStamp.x,pt.y-lastStamp.y)>brushSize*2.6+16){
+      stampAt(pt);mpEmit(Object.assign({op:"stamp"},window.__stampParams));
+    }
     lastPt=pt;return;
   }
   if(shapeStart){
+    shapeLastPt=pt;
+    const nowMs=Date.now();
+    if(nowMs-lastShapeEmit>60){
+      lastShapeEmit=nowMs;
+      mpEmit({op:"shape",tool:tool,color:brushColor,size:brushSize,
+              x1:shapeStart.x,y1:shapeStart.y,x2:pt.x,y2:pt.y,final:false});
+    }
     const img=new Image();
     img.onload=()=>{
       ctx.clearRect(0,0,CW,CH);ctx.drawImage(img,0,0);strokeStyle();ctx.lineWidth=brushSize;
@@ -1399,9 +1574,16 @@ canvas.addEventListener("pointermove",e=>{
   const mid={x:(lastPt.x+pt.x)/2,y:(lastPt.y+pt.y)/2};
   ctx.beginPath();ctx.moveTo(lastPt.x,lastPt.y);
   ctx.quadraticCurveTo(lastPt.x,lastPt.y,mid.x,mid.y);ctx.lineTo(pt.x,pt.y);ctx.stroke();
+  mpQueueSeg(pt);
   lastPt=pt;
 });
-function endStroke(){drawing=false;lastPt=null;shapeStart=null;shapeSnap=null;lastStamp=null}
+function endStroke(){
+  if(shapeStart&&shapeLastPt)
+    mpEmit({op:"shape",tool:tool,color:brushColor,size:brushSize,
+            x1:shapeStart.x,y1:shapeStart.y,x2:shapeLastPt.x,y2:shapeLastPt.y,final:true});
+  mpFlushSeg(true);
+  drawing=false;lastPt=null;shapeStart=null;shapeSnap=null;lastStamp=null;shapeLastPt=null;
+}
 canvas.addEventListener("pointerup",endStroke);
 canvas.addEventListener("pointercancel",endStroke);
 document.addEventListener("keydown",e=>{
@@ -1461,10 +1643,11 @@ function leaveGame(){
   clearTimers(); if(G)clearInterval(G.tickInt);
   G=null; userCanDraw=false;
   $("#gameScreen").classList.add("hidden");
+  $("#roomScreen").classList.add("hidden");
   $("#homeScreen").classList.remove("hidden");
   window.scrollTo({top:0});
 }
-$("#leaveBtn").addEventListener("click",()=>{leaveGame();toast("Back to the lobby")});
+$("#leaveBtn").addEventListener("click",()=>{if(window.MP&&MP.active){mpLeaveFromGame();return}leaveGame();toast("Back to the lobby")});
 
 function startTurn(){
   clearTimers();
@@ -1904,8 +2087,10 @@ function animateBotDrawing(word){
 $("#chatForm").addEventListener("submit",e=>{
   e.preventDefault();
   const input=$("#chatInput"), text=input.value.trim();
-  if(!text||!G)return;
+  if(!text)return;
   input.value="";
+  if(window.MP&&MP.active){mpSubmitChat(text);return}
+  if(!G)return;
   const me=G.players[0], guess=norm(text);
   if(G.phase!=="draw"){addMsg(me,text);return}
   if(drawer().isUser||G.guessed.has(0)){
@@ -1928,6 +2113,7 @@ $("#chatForm").addEventListener("submit",e=>{
   addMsg(me,text);
 });
 $("#likeBtn").addEventListener("click",()=>{
+  if(window.MP&&MP.active){mpReact("like");return}
   if(!G||G.phase!=="draw"){toast("Reactions open while someone draws");return}
   floatHeart(true);
   if(drawer().isUser){toast("Bots will rate your drawing");sfx.pop();return}
@@ -1939,6 +2125,7 @@ $("#likeBtn").addEventListener("click",()=>{
     later(()=>botSay(drawer(),pick(["thank you!","hehe","I tried my best","art school paid off"])),650);
 });
 function reactKind(kind,lines){
+  if(window.MP&&MP.active){mpReact(kind);return}
   if(!G||G.phase!=="draw"){toast("Reactions open while someone draws");return}
   floatHeart(true,kind); floatHeart(true,kind); sfx.like();
   if(!drawer().isUser&&Math.random()<.65)
@@ -1947,12 +2134,14 @@ function reactKind(kind,lines){
 $("#starBtn").addEventListener("click",()=>reactKind("star",["a star! thank you","star artist, that is me","shiny!"]));
 $("#fireBtn").addEventListener("click",()=>reactKind("fire",["on fire today","too hot to handle","certified fire drawing"]));
 $("#dislikeBtn").addEventListener("click",()=>{
+  if(window.MP&&MP.active){mpReact("meh");return}
   if(!G||G.phase!=="draw"){toast("Reactions open while someone draws");return}
   floatHeart(false); sfx.close();
   if(!drawer().isUser&&Math.random()<.6)
     later(()=>botSay(drawer(),pick(["hey!","it's abstract, okay","rude but fair","wait for it"])),650);
 });
 $("#hintBtn").addEventListener("click",()=>{
+  if(window.MP&&MP.active){mpHint();return}
   if(!G||G.phase!=="draw"){toast("Hints open while someone draws");return}
   if(drawer().isUser){toast("You are the drawer, so no hints needed");return}
   if(G.guessed.has(0)){toast("You already guessed it");return}
@@ -1989,6 +2178,1386 @@ $("#modalStart").addEventListener("click",()=>{
     custom
   });
 });
+</script>
+<script>
+"use strict";
+/* private rooms: peer to peer with PeerJS, host is authoritative.
+   The host tab runs the game and sends each player only what they may see.
+   Guessers never receive the secret word before the reveal. */
+var MP={
+  active:false, role:null, peer:null, code:"", myId:"", myName:"",
+  conns:{}, hostConn:null, peerOpen:false, joined:false, intentionalLeave:false,
+  players:[], settings:{rounds:3,time:80,choices:3,pack:"mixed",custom:[]},
+  phase:"lobby", round:1, drawerId:null, order:[], drawnThisRound:{},
+  word:"", wordMeta:null, choices:[], guessed:{}, turnPoints:{},
+  revealedShared:{}, revealedPersonal:{}, hintPenalty:{}, likedBy:{},
+  deadline:0, duration:1, tickInt:null, syncInt:null, usedWords:{},
+  fastest:{name:null,secs:Infinity}, drawStartAt:0, endScheduled:false,
+  view:null, lastOverlayKey:"", remoteUndo:[], remoteRedo:[], shapeBase:null,
+  connectTimer:null, createTries:0, statusError:false
+};
+var MP_PREFIX="skribbl3-";
+var MP_MAX=8;
+
+function mpEl(id){return document.getElementById(id)}
+function mpIsHost(){return MP.active&&MP.role==="host"}
+function mpMe(){return MP.players.find(function(p){return p.id===MP.myId})||null}
+function mpPlayer(id){return MP.players.find(function(p){return p.id===id})||null}
+function mpDrawer(){return mpPlayer(MP.drawerId)}
+function mpInviteLink(){
+  var base="";
+  try{
+    if(location.origin&&location.origin!=="null")base=location.origin+location.pathname;
+  }catch(e){base=""}
+  return base+"?room="+MP.code;
+}
+function mpMakeCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out="";
+  for(var i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function mpCleanName(raw){
+  var n=String(raw||"").trim().slice(0,16);
+  return n||"Player";
+}
+function mpCleanAvatar(av){
+  av=av||{};
+  function clamp(v,max){v=parseInt(v,10);if(isNaN(v)||v<0)v=0;return v%max}
+  return {color:clamp(av.color,AV_COLORS.length),eyes:clamp(av.eyes,AV_EYES),
+          mouth:clamp(av.mouth,AV_MOUTHS),style:clamp(av.style,AV_STYLES)};
+}
+function mpRequireName(){
+  var input=mpEl("nameInput"), name=input.value.trim();
+  if(!name){
+    toast("Enter your name first");
+    input.focus();
+    input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+    return null;
+  }
+  return name.slice(0,16);
+}
+function mpWaitPeer(cb){
+  var tries=0;
+  (function attempt(){
+    if(!MP.active)return;
+    if(typeof Peer!=="undefined"){cb();return}
+    if(++tries>20){
+      mpSetStatus("Connection library did not load. Check your internet, then leave and try again.",true);
+      mpRenderRoom();
+      return;
+    }
+    setTimeout(attempt,250);
+  })();
+}
+function mpNum(v,fallback){
+  v=Number(v);
+  return isFinite(v)?v:(fallback||0);
+}
+function mpStr(v,max){
+  return String(v==null?"":v).slice(0,max||60);
+}
+/* everything a peer sends is untrusted: clean it before it touches the page */
+function mpSanitizeState(state){
+  state=state||{};
+  var phases=["lobby","choose","draw","reveal","over"];
+  var packs=["mixed","easy","hard","animals","food"];
+  var settings=state.settings||{};
+  var turnPoints={};
+  Object.keys(state.turnPoints||{}).forEach(function(id){
+    turnPoints[mpStr(id,80)]=Math.round(mpNum(state.turnPoints[id]));
+  });
+  var revealed={};
+  Object.keys(state.revealed||{}).forEach(function(i){
+    var idx=parseInt(i,10);
+    if(idx>=0&&idx<80)revealed[idx]=mpStr(state.revealed[i],1);
+  });
+  return {
+    t:"state",
+    phase:phases.indexOf(state.phase)>=0?state.phase:"lobby",
+    code:mpStr(state.code,8).toUpperCase().replace(/[^A-Z0-9]/g,""),
+    settings:{
+      rounds:Math.min(5,Math.max(1,Math.round(mpNum(settings.rounds,3)))),
+      time:Math.min(180,Math.max(15,Math.round(mpNum(settings.time,80)))),
+      choices:Math.min(5,Math.max(2,Math.round(mpNum(settings.choices,3)))),
+      pack:packs.indexOf(settings.pack)>=0?settings.pack:"mixed",
+      custom:(Array.isArray(settings.custom)?settings.custom:[])
+        .slice(0,40).map(function(w){return mpStr(w,40)})
+    },
+    players:(Array.isArray(state.players)?state.players:[]).slice(0,MP_MAX).map(function(pl){
+      pl=pl||{};
+      return {id:mpStr(pl.id,80),name:mpCleanName(pl.name),avatar:mpCleanAvatar(pl.avatar),
+        score:Math.round(mpNum(pl.score)),streak:Math.max(0,Math.round(mpNum(pl.streak))),
+        bestStreak:Math.max(0,Math.round(mpNum(pl.bestStreak))),
+        likes:Math.max(0,Math.round(mpNum(pl.likes))),isHost:!!pl.isHost};
+    }),
+    round:Math.min(9,Math.max(1,Math.round(mpNum(state.round,1)))),
+    drawerId:state.drawerId?mpStr(state.drawerId,80):null,
+    drawnIds:(Array.isArray(state.drawnIds)?state.drawnIds:[]).map(function(id){return mpStr(id,80)}),
+    word:mpStr(state.word,60),
+    wordShape:(Array.isArray(state.wordShape)?state.wordShape:[]).slice(0,6)
+      .map(function(n){return Math.min(30,Math.max(0,Math.round(mpNum(n))))}),
+    revealed:revealed,
+    cat:mpStr(state.cat,20), diff:state.diff==="hard"?"hard":"easy",
+    guessedIds:(Array.isArray(state.guessedIds)?state.guessedIds:[]).map(function(id){return mpStr(id,80)}),
+    turnPoints:turnPoints,
+    nextDrawerName:mpStr(state.nextDrawerName,16),
+    fastest:{name:state.fastest&&state.fastest.name?mpStr(state.fastest.name,16):null,
+             secs:mpNum(state.fastest&&state.fastest.secs,0)},
+    endsIn:Math.min(300000,Math.max(0,mpNum(state.endsIn))),
+    duration:Math.min(300000,Math.max(1,mpNum(state.duration,1)))
+  };
+}
+function mpSetStatus(text,isError){
+  var el=mpEl("roomStatus");
+  el.textContent=text;
+  el.classList.toggle("error",!!isError);
+  MP.statusError=!!isError;
+}
+function mpShowRoom(){
+  mpEl("homeScreen").classList.add("hidden");
+  mpEl("gameScreen").classList.add("hidden");
+  mpEl("roomScreen").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+function mpShowGame(){
+  mpEl("homeScreen").classList.add("hidden");
+  mpEl("roomScreen").classList.add("hidden");
+  mpEl("gameScreen").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+function mpShowHome(){
+  mpEl("roomScreen").classList.add("hidden");
+  mpEl("gameScreen").classList.add("hidden");
+  mpEl("homeScreen").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+function mpReset(){
+  clearInterval(MP.tickInt); clearInterval(MP.syncInt); clearTimeout(MP.connectTimer);
+  MP.active=false; MP.role=null; MP.peer=null; MP.code=""; MP.myId=""; MP.myName="";
+  MP.conns={}; MP.hostConn=null; MP.peerOpen=false; MP.joined=false;
+  MP.intentionalLeave=false; MP.players=[]; MP.phase="lobby"; MP.round=1;
+  MP.drawerId=null; MP.order=[]; MP.drawnThisRound={}; MP.word=""; MP.wordMeta=null;
+  MP.choices=[]; MP.guessed={}; MP.turnPoints={}; MP.revealedShared={};
+  MP.revealedPersonal={}; MP.hintPenalty={}; MP.likedBy={}; MP.deadline=0;
+  MP.usedWords={}; MP.fastest={name:null,secs:Infinity}; MP.endScheduled=false;
+  MP.view=null; MP.lastOverlayKey=""; MP.remoteUndo=[]; MP.remoteRedo=[];
+  MP.shapeBase=null; MP.createTries=0; MP.statusError=false;
+  userCanDraw=false;
+  mpEl("toolbar").classList.add("disabled");
+  canvas.classList.add("locked");
+  hideOverlay();
+}
+function mpDestroyPeer(){
+  try{if(MP.peer)MP.peer.destroy()}catch(e){}
+  MP.peer=null;
+}
+
+/* ---------- room lobby rendering ---------- */
+function mpRenderRoom(){
+  var host=mpPlayer("host");
+  mpEl("roomTitle").textContent=MP.role==="host"?"Your private room":
+    (host?host.name+"'s private room":"Private room");
+  mpEl("roomCodeText").textContent=MP.code||"------";
+  mpEl("inviteLink").value=MP.code?mpInviteLink():"";
+  mpEl("roomPlayersTitle").textContent="Players ("+MP.players.length+" of "+MP_MAX+")";
+  var box=mpEl("roomPlayers");
+  if(!MP.players.length){
+    box.innerHTML='<div class="room-empty">Connecting to the room...</div>';
+  }else{
+    box.innerHTML=MP.players.map(function(p){
+      return '<div class="room-player">'+avatarSVG(p.avatar,"av")
+        +'<div style="min-width:0"><div class="rp-name">'+esc(p.name)
+        +(p.id===MP.myId?' <span class="badge-you">YOU</span>':"")+'</div>'
+        +'<div class="rp-sub">'+(p.isHost?"Host":"Friend")+(p.score?" - "+p.score+" pts":"")+'</div></div>'
+        +(p.isHost?'<span class="badge-host">HOST</span>':"")+'</div>';
+    }).join("")
+    +(MP.players.length<MP_MAX
+      ?'<div class="room-empty">Share the code or link above. Friends who join will appear here live.</div>':"");
+  }
+  var startBtn=mpEl("startRoomBtn"), hint=mpEl("roomHint");
+  if(MP.role==="host"){
+    startBtn.classList.remove("hidden");
+    var ready=MP.peerOpen&&MP.players.length>=2;
+    startBtn.disabled=!ready;
+    startBtn.textContent=MP.players.length>=2?"Start game ("+MP.players.length+" players)":"Start game";
+    hint.textContent=!MP.peerOpen?"Room is connecting. If this takes long, check your internet."
+      :MP.players.length<2?"Waiting for at least one friend to join. Then tap Start game."
+      :"Everyone is here? Tap Start game when ready.";
+  }else{
+    startBtn.classList.add("hidden");
+    hint.innerHTML=MP.joined
+      ?"Waiting for the host to start the game<span class=\"waiting-dots\"><i></i><i></i><i></i></span>"
+      :"Connecting to the room...";
+  }
+  var editable=MP.role==="host";
+  ["rRounds","rTime","rChoices","rPack","rCustom"].forEach(function(id){
+    mpEl(id).disabled=!editable;
+  });
+  if(!editable||!mpEl("roomScreen").contains(document.activeElement)){
+    mpEl("rRounds").value=String(MP.settings.rounds);
+    mpEl("rTime").value=String(MP.settings.time);
+    mpEl("rChoices").value=String(MP.settings.choices);
+    mpEl("rPack").value=MP.settings.pack;
+    if(document.activeElement!==mpEl("rCustom"))
+      mpEl("rCustom").value=(MP.settings.custom||[]).join(", ");
+  }
+}
+function mpReadSettings(){
+  MP.settings={
+    rounds:parseInt(mpEl("rRounds").value,10)||3,
+    time:parseInt(mpEl("rTime").value,10)||80,
+    choices:parseInt(mpEl("rChoices").value,10)||3,
+    pack:mpEl("rPack").value||"mixed",
+    custom:mpEl("rCustom").value.split(",").map(function(w){return norm(w)})
+      .filter(function(w){return w.length>=2}).slice(0,40)
+  };
+}
+
+/* ---------- create room (host) ---------- */
+function mpCreateRoom(){
+  var name=mpRequireName(); if(!name)return;
+  mpReset();
+  MP.active=true; MP.role="host"; MP.myId="host"; MP.myName=name;
+  MP.code=mpMakeCode(); MP.createTries=0;
+  MP.players=[{id:"host",name:name,avatar:mpCleanAvatar(myAvatar),score:0,
+               streak:0,bestStreak:0,likes:0,isHost:true}];
+  mpReadSettings();
+  mpShowRoom();
+  mpSetStatus("Creating your room...");
+  mpRenderRoom();
+  mpWaitPeer(mpHostConnect);
+  sfx.pick();
+}
+function mpHostConnect(){
+  var peer;
+  try{peer=new Peer(MP_PREFIX+MP.code.toLowerCase(),{debug:0})}
+  catch(e){mpSetStatus("Could not start the room connection. Check your internet and try again.",true);return}
+  MP.peer=peer;
+  clearTimeout(MP.connectTimer);
+  MP.connectTimer=setTimeout(function(){
+    if(MP.active&&MP.role==="host"&&!MP.peerOpen)
+      mpSetStatus("Still connecting. The connection service may be slow or blocked on this network. Your code is ready to share once the room is live.",true);
+  },12000);
+  peer.on("open",function(){
+    if(!MP.active||MP.peer!==peer)return;
+    MP.peerOpen=true; clearTimeout(MP.connectTimer);
+    mpSetStatus("Room is live. Share the code or invite link with your friends.");
+    mpRenderRoom();
+  });
+  peer.on("connection",function(conn){
+    conn.on("data",function(msg){mpHostData(conn,msg)});
+    conn.on("close",function(){mpRemovePlayer(conn.peer)});
+    conn.on("error",function(){mpRemovePlayer(conn.peer)});
+  });
+  peer.on("disconnected",function(){
+    if(MP.active&&MP.peer===peer&&!peer.destroyed){try{peer.reconnect()}catch(e){}}
+  });
+  peer.on("error",function(err){
+    if(!MP.active||MP.peer!==peer)return;
+    var type=err&&err.type;
+    if(type==="unavailable-id"&&MP.createTries<5&&!MP.peerOpen){
+      MP.createTries++;
+      MP.code=mpMakeCode();
+      mpRenderRoom();
+      try{peer.destroy()}catch(e){}
+      mpHostConnect();
+      return;
+    }
+    if(!MP.peerOpen)
+      mpSetStatus("Could not reach the connection service. Check your internet, then leave and create the room again.",true);
+    mpRenderRoom();
+  });
+}
+
+/* ---------- join room (guest) ---------- */
+function mpJoinRoom(){
+  var name=mpRequireName(); if(!name)return;
+  var code=mpEl("joinCodeInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length<4){
+    toast("Enter the room code your friend shared");
+    mpEl("joinCodeInput").focus();
+    return;
+  }
+  mpReset();
+  MP.active=true; MP.role="guest"; MP.myName=name; MP.code=code;
+  mpShowRoom();
+  mpSetStatus("Connecting to room "+code+"...");
+  mpRenderRoom();
+  mpWaitPeer(function(){mpGuestConnect(code)});
+}
+function mpGuestConnect(code){
+  if(!MP.active||MP.role!=="guest"||MP.code!==code)return;
+  var peer;
+  try{peer=new Peer({debug:0})}
+  catch(e){mpSetStatus("Could not start the connection. Check your internet and try again.",true);return}
+  MP.peer=peer;
+  clearTimeout(MP.connectTimer);
+  MP.connectTimer=setTimeout(function(){
+    if(MP.active&&MP.role==="guest"&&!MP.joined)
+      mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
+  },15000);
+  peer.on("open",function(id){
+    if(!MP.active||MP.peer!==peer)return;
+    MP.peerOpen=true; MP.myId=id;
+    var conn=peer.connect(MP_PREFIX+code.toLowerCase(),{reliable:true});
+    MP.hostConn=conn;
+    conn.on("open",function(){
+      conn.send({t:"join",name:MP.myName,avatar:mpCleanAvatar(myAvatar)});
+    });
+    conn.on("data",function(msg){mpGuestData(msg)});
+    conn.on("close",function(){mpHostGone()});
+    conn.on("error",function(){mpHostGone()});
+  });
+  peer.on("disconnected",function(){
+    if(MP.active&&MP.peer===peer&&!peer.destroyed){try{peer.reconnect()}catch(e){}}
+  });
+  peer.on("error",function(err){
+    if(!MP.active||MP.peer!==peer)return;
+    var type=err&&err.type;
+    if(type==="peer-unavailable"&&!MP.joined){
+      clearTimeout(MP.connectTimer);
+      mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
+    }else if(!MP.joined){
+      mpSetStatus("Connection failed. Check your internet and try joining again.",true);
+    }
+    mpRenderRoom();
+  });
+}
+function mpHostGone(){
+  if(!MP.active||MP.role!=="guest"||MP.intentionalLeave)return;
+  var wasJoined=MP.joined;
+  clearTimeout(MP.connectTimer);
+  if(!wasJoined){
+    mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
+    mpRenderRoom();
+    return;
+  }
+  MP.active=false;
+  mpDestroyPeer();
+  if(!mpEl("gameScreen").classList.contains("hidden")){
+    userCanDraw=false;
+    mpEl("toolbar").classList.add("disabled");
+    showOverlay('<h2>Host left the room</h2><p>The game has ended because the host closed the room. Ask your friend to create a new room, or create your own.</p>'
+      +'<div class="ov-actions"><button class="btn btn-green" id="mpHomeBtn">Back to lobby</button></div>');
+    mpEl("mpHomeBtn").addEventListener("click",function(){mpReset();mpShowHome()});
+  }else{
+    mpSetStatus("Host left the room. Ask your friend to create a new room, or go back and create your own.",true);
+    MP.joined=false;
+    mpRenderRoom();
+  }
+  toast("Host left the room");
+}
+
+/* ---------- sending ---------- */
+function mpSendTo(id,msg){
+  if(id==="host")return;
+  var conn=MP.conns[id];
+  if(conn&&conn.open){try{conn.send(msg)}catch(e){}}
+}
+function mpBroadcast(msg,exceptId){
+  Object.keys(MP.conns).forEach(function(id){
+    if(id!==exceptId)mpSendTo(id,msg);
+  });
+}
+function mpSendHost(msg){
+  if(MP.hostConn&&MP.hostConn.open){try{MP.hostConn.send(msg)}catch(e){}}
+}
+
+/* ---------- state sync: each player gets only what they may see ---------- */
+function mpPublicPlayers(){
+  return MP.players.map(function(p){
+    return {id:p.id,name:p.name,avatar:p.avatar,score:p.score,streak:p.streak||0,
+            bestStreak:p.bestStreak||0,likes:p.likes||0,isHost:!!p.isHost};
+  });
+}
+function mpRevealedFor(id){
+  var out={}, i;
+  for(i in MP.revealedShared)out[i]=MP.revealedShared[i];
+  var personal=MP.revealedPersonal[id]||{};
+  for(i in personal)out[i]=personal[i];
+  return out;
+}
+function mpStateFor(id){
+  var isDrawer=id===MP.drawerId;
+  var canSeeWord=MP.phase==="reveal"||MP.phase==="over"||isDrawer||!!MP.guessed[id];
+  var shape=MP.word?MP.word.split(" ").map(function(w){return w.length}):[];
+  var revealed={};
+  if(MP.word&&!canSeeWord){
+    var map=mpRevealedFor(id);
+    Object.keys(map).forEach(function(i){revealed[i]=MP.word[+i]});
+  }
+  return {
+    t:"state", phase:MP.phase, code:MP.code,
+    settings:(MP.phase==="lobby"||id==="host")?MP.settings
+      :{rounds:MP.settings.rounds,time:MP.settings.time,choices:MP.settings.choices,pack:MP.settings.pack,custom:[]},
+    players:mpPublicPlayers(), round:MP.round, drawerId:MP.drawerId,
+    drawnIds:Object.keys(MP.drawnThisRound),
+    word:canSeeWord?MP.word:"", wordShape:shape, revealed:revealed,
+    cat:MP.wordMeta?MP.wordMeta.cat:"", diff:MP.wordMeta?MP.wordMeta.diff:"",
+    guessedIds:Object.keys(MP.guessed), turnPoints:MP.turnPoints,
+    nextDrawerName:mpNextDrawerName(),
+    fastest:MP.fastest,
+    endsIn:Math.max(0,MP.deadline-Date.now()), duration:MP.duration
+  };
+}
+function mpNextDrawerName(){
+  if(MP.phase!=="reveal")return "";
+  var next=mpPeekNextDrawer();
+  return next?next.name:"";
+}
+function mpPeekNextDrawer(){
+  var candidates=MP.order.map(mpPlayer).filter(function(p){
+    return p&&!MP.drawnThisRound[p.id];
+  });
+  if(candidates.length)return candidates[0];
+  if(MP.round<MP.settings.rounds){
+    var first=MP.order.map(mpPlayer).filter(Boolean)[0];
+    return first||null;
+  }
+  return null;
+}
+function mpBroadcastState(){
+  if(!mpIsHost())return;
+  MP.players.forEach(function(p){
+    if(p.id!=="host")mpSendTo(p.id,mpStateFor(p.id));
+  });
+  mpApplyState(mpStateFor("host"));
+}
+function mpSendStateTo(id){
+  if(id==="host")mpApplyState(mpStateFor("host"));
+  else mpSendTo(id,mpStateFor(id));
+}
+
+/* ---------- host receiving ---------- */
+function mpHostData(conn,msg){
+  if(!mpIsHost()||!msg||!msg.t)return;
+  var id=conn.peer;
+  if(msg.t==="join"){mpHostJoin(conn,msg);return}
+  var player=mpPlayer(id);
+  if(!player)return;
+  if(msg.t==="guess")mpHandleGuess(id,String(msg.text||"").slice(0,60));
+  else if(msg.t==="pick")mpHandlePick(id,String(msg.word||""));
+  else if(msg.t==="draw"){
+    if(MP.phase==="draw"&&MP.drawerId===id&&msg.op){
+      mpApplyDraw(msg.op);
+      mpBroadcast({t:"draw",op:msg.op},id);
+    }
+  }
+  else if(msg.t==="react")mpHandleReact(id,String(msg.kind||""));
+  else if(msg.t==="hint")mpHandleHint(id);
+  else if(msg.t==="bye")mpRemovePlayer(id);
+}
+function mpHostJoin(conn,msg){
+  var id=conn.peer;
+  if(mpPlayer(id)){mpSendStateTo(id);return}
+  if(MP.players.length>=MP_MAX){
+    try{conn.send({t:"error",msg:"This room is full. It already has 8 players."})}catch(e){}
+    setTimeout(function(){try{conn.close()}catch(e){}},400);
+    return;
+  }
+  var name=mpCleanName(msg.name);
+  var base=name, n=2;
+  while(MP.players.some(function(p){return p.name.toLowerCase()===name.toLowerCase()})){
+    name=base+" "+n; n++;
+  }
+  var player={id:id,name:name,avatar:mpCleanAvatar(msg.avatar),score:0,
+              streak:0,bestStreak:0,likes:0,isHost:false};
+  MP.players.push(player);
+  MP.conns[id]=conn;
+  if(MP.phase!=="lobby"&&MP.order.indexOf(id)<0)MP.order.push(id);
+  mpSendTo(id,{t:"welcome",myId:id,code:MP.code});
+  mpBroadcastState();
+  if(MP.phase!=="lobby"){
+    mpBroadcastChat(null,name+" joined the game");
+    mpSendTo(id,{t:"canvas",img:snapshot()});
+    if(MP.phase==="choose"&&MP.drawerId===id)mpSendChoices(id);
+  }
+  toast(name+" joined your room");
+  sfx.pop();
+}
+function mpRemovePlayer(id){
+  if(!mpIsHost())return;
+  var player=mpPlayer(id);
+  if(!player)return;
+  delete MP.conns[id];
+  MP.players=MP.players.filter(function(p){return p.id!==id});
+  delete MP.guessed[id];
+  delete MP.drawnThisRound[id];
+  if(MP.phase==="lobby"){
+    mpBroadcastState();
+    toast(player.name+" left the room");
+    return;
+  }
+  mpBroadcastChat(null,player.name+" left the game");
+  if(MP.players.length<2){
+    mpBackToLobby("Not enough players left, so the game ended. Invite a friend to play again.");
+    return;
+  }
+  if(MP.drawerId===id&&(MP.phase==="choose"||MP.phase==="draw")){
+    if(MP.phase==="draw")mpEndTurn();
+    else{MP.phase="reveal";mpAdvance();}
+    return;
+  }
+  mpBroadcastState();
+  mpCheckAllGuessed();
+}
+
+/* ---------- guest receiving ---------- */
+function mpGuestData(msg){
+  if(!MP.active||MP.role!=="guest"||!msg||!msg.t)return;
+  if(msg.t==="welcome"){
+    MP.myId=msg.myId; MP.code=msg.code||MP.code; MP.joined=true;
+    clearTimeout(MP.connectTimer);
+    mpSetStatus("You are in. Waiting for the host to start the game.");
+    sfx.pick();
+  }
+  else if(msg.t==="state")mpApplyState(mpSanitizeState(msg));
+  else if(msg.t==="error"){
+    clearTimeout(MP.connectTimer);
+    mpSetStatus(mpStr(msg.msg,160)||"Could not join this room.",true);
+    MP.joined=false; MP.intentionalLeave=true;
+    mpRenderRoom();
+  }
+  else if(msg.t==="gameStart"){
+    mpEl("chatMsgs").innerHTML="";
+    MP.lastOverlayKey="";
+    mpShowGame();
+  }
+  else if(msg.t==="toLobby"){
+    MP.lastOverlayKey="";
+    mpShowRoom();
+    if(msg.msg)mpSetStatus(mpStr(msg.msg,200));
+  }
+  else if(msg.t==="chat"){
+    if(msg.system)systemMsg(mpStr(msg.text,160));
+    else addMsg({name:mpCleanName(msg.name),avatar:mpCleanAvatar(msg.avatar)},
+      mpStr(msg.text,160),["correct","close"].indexOf(msg.cls)>=0?msg.cls:"");
+  }
+  else if(msg.t==="choices")mpShowChoices((Array.isArray(msg.choices)?msg.choices:[])
+    .slice(0,6).map(function(c){
+      c=c||{};
+      return {word:mpStr(c.word,40),cat:mpStr(c.cat,20),diff:c.diff==="hard"?"hard":"easy"};
+    }));
+  else if(msg.t==="draw")mpApplyDraw(msg.op);
+  else if(msg.t==="canvas"){if(typeof msg.img==="string"&&msg.img.indexOf("data:image/")===0)restore(msg.img)}
+  else if(msg.t==="react")mpFloatReact(msg.kind);
+  else if(msg.t==="closeGuess")mpShowCloseGuess(mpStr(msg.text,60),mpStr(msg.heat,20));
+  else if(msg.t==="warn")systemMsg(mpStr(msg.text,160));
+  else if(msg.t==="toast")toast(mpStr(msg.text,120));
+  else if(msg.t==="correct"){
+    sfx.correct();
+    confetti(mpEl("canvasShell"),56);
+    toast("Correct! +"+Math.round(mpNum(msg.pts))+" points");
+  }
+  else if(msg.t==="hostLeft")mpHostGone();
+}
+
+/* ---------- applying state and rendering the game ---------- */
+function mpApplyState(state){
+  if(!MP.active)return;
+  MP.view=state;
+  MP.phase=state.phase;
+  MP.settings=state.settings||MP.settings;
+  if(MP.role==="guest"){
+    MP.players=state.players||[];
+    MP.round=state.round||1;
+    MP.drawerId=state.drawerId;
+    MP.code=state.code||MP.code;
+  }
+  MP.deadline=Date.now()+(state.endsIn||0);
+  MP.duration=state.duration||1;
+  if(state.phase==="lobby"){
+    if(mpEl("roomScreen").classList.contains("hidden"))mpShowRoom();
+    mpRenderRoom();
+    return;
+  }
+  if(mpEl("gameScreen").classList.contains("hidden"))mpShowGame();
+  mpPaintPlayers(state);
+  mpPaintWord(state);
+  var iAmDrawer=state.drawerId===MP.myId;
+  userCanDraw=iAmDrawer&&state.phase==="draw";
+  mpEl("toolbar").classList.toggle("disabled",!userCanDraw);
+  canvas.classList.toggle("locked",!userCanDraw);
+  var input=mpEl("chatInput");
+  if(state.phase==="draw"){
+    if(iAmDrawer)input.placeholder="You are drawing. Chat here, but no hints!";
+    else if(state.guessedIds.indexOf(MP.myId)>=0)input.placeholder="You got it! Chat here";
+    else input.placeholder="Type your guess here";
+  }
+  mpRenderOverlay(state);
+  mpTickUI();
+}
+function mpPaintPlayers(state){
+  var players=state.players||[];
+  var ranked=players.slice().sort(function(a,b){return b.score-a.score});
+  var top=ranked.length?ranked[0].score:0;
+  mpEl("roundPill").textContent="Round "+state.round+" of "+state.settings.rounds;
+  mpEl("playersList").innerHTML=players.map(function(p){
+    var rank=ranked.indexOf(p)+1;
+    var sub=p.id===MP.myId?"That's you":(p.isHost?"Host":"Friend"), cls="player";
+    if(p.likes>0)sub+=" - "+p.likes+(p.likes===1?" like":" likes");
+    if(state.phase==="draw"||state.phase==="choose"){
+      if(p.id===state.drawerId){sub="Drawing";cls+=" drawing"}
+      else if(state.guessedIds.indexOf(p.id)>=0){sub="Guessed it!";cls+=" guessed"}
+    }
+    return '<div class="'+cls+'">'+avatarSVG(p.avatar,"av")
+      +'<div class="p-meta"><div class="p-name">'+esc(p.name)
+      +(p.score===top&&top>0?CROWN:"")
+      +(p.id===MP.myId?' <span class="badge-you">YOU</span>':"")
+      +(p.isHost?' <span class="badge-host">HOST</span>':"")
+      +((p.streak||0)>=2?' <span class="streak-badge" title="Guessing streak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 7 13 4 12 2z"/></svg>x'+p.streak+'</span>':"")
+      +'</div><div class="p-sub">'+sub+'</div></div>'
+      +'<div><div class="p-score">'+p.score+'</div><div class="p-rank">#'+rank+'</div></div></div>';
+  }).join("");
+  var dots=mpEl("turnDots");
+  if(dots)dots.innerHTML=players.map(function(p){
+    var cls="tdot";
+    if(p.id===state.drawerId)cls+=" now";
+    else if(state.drawnIds&&state.drawnIds.indexOf(p.id)>=0)cls+=" done";
+    return '<span class="'+cls+'" title="'+esc(p.name)+'"></span>';
+  }).join("");
+}
+function mpPaintWord(state){
+  var label=mpEl("wordLabel"), disp=mpEl("wordDisplay");
+  var drawer=(state.players||[]).find(function(p){return p.id===state.drawerId});
+  var drawerName=drawer?drawer.name:"Someone";
+  var letters=(state.wordShape||[]).reduce(function(a,b){return a+b},0);
+  if(state.phase==="choose"){
+    label.textContent=state.drawerId===MP.myId?"Choose your word":"Round starting";
+    disp.innerHTML='<div class="word-full">'
+      +(state.drawerId===MP.myId?"Pick one below":esc(drawerName)+" is choosing...")+'</div>';
+    return;
+  }
+  if(state.phase==="reveal"||state.phase==="over"){
+    label.textContent="The word was";
+    disp.innerHTML='<div class="word-full">'+esc(state.word)+'</div>';
+    return;
+  }
+  if(state.word){
+    label.textContent=state.drawerId===MP.myId
+      ?"Your word ("+state.cat+(state.diff==="hard"?", hard, guessers get +40":"")+") - draw this"
+      :"You guessed it";
+    disp.innerHTML='<div class="word-full">'+esc(state.word)+'</div>';
+  }else{
+    label.textContent=drawerName+" is drawing - "+state.cat+" - "+letters+" letters";
+    var html='<div class="word-blanks">', idx=0;
+    (state.wordShape||[]).forEach(function(len,wi){
+      if(wi>0){html+='<span class="ch space"></span>';idx++}
+      for(var i=0;i<len;i++){
+        var ch=state.revealed?state.revealed[idx]:"";
+        html+='<span class="ch'+(ch?" revealed":"")+'">'+(ch?esc(ch):"")+'</span>';
+        idx++;
+      }
+    });
+    disp.innerHTML=html+'</div>';
+  }
+}
+function mpRenderOverlay(state){
+  var key=state.phase+"|"+state.round+"|"+state.drawerId+"|"+(state.word||"")
+    +"|"+state.players.length;
+  if(state.phase==="draw"){
+    hideOverlay();
+    MP.lastOverlayKey=key;
+    return;
+  }
+  if(key===MP.lastOverlayKey)return;
+  if(state.phase==="choose"){
+    if(state.drawerId===MP.myId){
+      if(mpIsHost())mpShowChoices(MP.choices);
+      else showOverlay('<h2>Your turn to draw!</h2><p>Loading word choices...</p>');
+    }else{
+      var drawer=(state.players||[]).find(function(p){return p.id===state.drawerId});
+      showOverlay('<div class="ov-av">'+(drawer?avatarSVG(drawer.avatar):"")+'</div>'
+        +'<h2>'+esc(drawer?drawer.name:"Someone")+' is choosing a word...</h2>'
+        +'<p>Get your guessing fingers ready.</p>');
+    }
+    MP.lastOverlayKey=key;
+    return;
+  }
+  if(state.phase==="reveal"){
+    var rows=Object.keys(state.turnPoints||{}).map(function(id){
+      var p=(state.players||[]).find(function(x){return x.id===id});
+      return p?{p:p,pts:state.turnPoints[id]}:null;
+    }).filter(Boolean).sort(function(a,b){return b.pts-a.pts});
+    var isLast=!state.nextDrawerName;
+    showOverlay('<p style="margin-bottom:2px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem">The word was</p>'
+      +'<div class="reveal-word">'+esc(state.word)+'</div>'
+      +(rows.length?'<div class="points-list">'+rows.map(function(r){
+          return '<div><span>'+esc(r.p.name)+(r.p.id===state.drawerId?" (drawer)":"")
+            +(r.p.id===MP.myId?" (you)":"")+'</span><b>+'+r.pts+'</b></div>';
+        }).join("")+'</div>'
+        :'<p>Nobody guessed it this time.</p>')
+      +(state.nextDrawerName?'<p class="next-up">Next up: '+esc(state.nextDrawerName)+' draws</p>':"")
+      +(MP.role==="host"
+        ?'<div class="ov-actions"><button class="btn btn-green" id="mpNextBtn">'
+          +(isLast?"See final results":"Next turn")+'</button></div>'
+        :'<p class="next-up">Waiting for the host...</p>'));
+    var nextBtn=mpEl("mpNextBtn");
+    if(nextBtn)nextBtn.addEventListener("click",function(){sfx.pop();mpAdvance()});
+    MP.lastOverlayKey=key;
+    return;
+  }
+  if(state.phase==="over"){
+    mpShowFinal(state);
+    MP.lastOverlayKey=key;
+  }
+}
+function mpShowChoices(choices){
+  if(!choices||!choices.length)return;
+  showOverlay('<h2>Your turn to draw!</h2><p>Pick a word. You have <b id="chooseCount">15</b> seconds. No letters allowed!</p>'
+    +'<div class="word-choices">'+choices.map(function(c){
+      var meta=typeof c==="string"?metaOf(c):c;
+      var word=typeof c==="string"?c:c.word;
+      return '<button class="word-choice" data-word="'+esc(word)+'">'+esc(word)
+        +'<small class="'+(meta.diff==="hard"?"diff-hard":"")+'">'
+        +word.replace(/ /g,"").length+' letters, '+esc(meta.cat)+', '+esc(meta.diff)
+        +(meta.diff==="hard"?" (+40 bonus)":"")+'</small></button>';
+    }).join("")+'</div>');
+  $$(".word-choice").forEach(function(b){
+    b.addEventListener("click",function(){
+      sfx.pick();
+      if(mpIsHost())mpBeginDraw(b.dataset.word);
+      else mpSendHost({t:"pick",word:b.dataset.word});
+    });
+  });
+}
+function mpAwardsHTML(state){
+  var awards=[], players=state.players||[];
+  if(state.fastest&&state.fastest.name)
+    awards.push({label:"Fastest guess",name:state.fastest.name,
+      val:state.fastest.secs.toFixed(1)+" seconds",
+      icon:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>'});
+  var streakBest=players.slice().sort(function(a,b){return (b.bestStreak||0)-(a.bestStreak||0)})[0];
+  if(streakBest&&(streakBest.bestStreak||0)>=2)
+    awards.push({label:"Streak master",name:streakBest.name,val:"x"+streakBest.bestStreak+" in a row",
+      icon:'<path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 7 13 4 12 2z"/>'});
+  var liked=players.slice().sort(function(a,b){return (b.likes||0)-(a.likes||0)})[0];
+  if(liked&&(liked.likes||0)>0)
+    awards.push({label:"Most liked artist",name:liked.name,
+      val:liked.likes+(liked.likes===1?" like":" likes"),
+      icon:'<path d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.2A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11z"/>'});
+  if(!awards.length)return "";
+  return '<div class="award-row">'+awards.map(function(a){
+    return '<div class="award"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+a.icon+'</svg>'
+      +'<span class="a-label">'+a.label+'</span><span class="a-name">'+esc(a.name)+'</span>'
+      +'<span class="a-val">'+esc(a.val)+'</span></div>';
+  }).join("")+'</div>';
+}
+function mpShowFinal(state){
+  var ranked=(state.players||[]).slice().sort(function(a,b){return b.score-a.score});
+  var winner=ranked[0];
+  var order=[ranked[1],ranked[0],ranked[2]].filter(Boolean);
+  var heights={0:64,1:96,2:44}, medals=["#c0c8d8","#ffd23f","#e8a06a"], ranks=[2,1,3];
+  if(ranked.length===2){order=[ranked[0],ranked[1]];heights={0:96,1:56};medals=["#ffd23f","#c0c8d8"];ranks=[1,2]}
+  showOverlay('<h2>'+(winner&&winner.id===MP.myId?"You win!":esc(winner?winner.name:"")+" wins!")+'</h2>'
+    +'<p>'+(winner&&winner.id===MP.myId?"You beat your friends. Champion drawing and guessing."
+      :"Good game. The winner is "+esc(winner?winner.name:"")+".")+'</p>'
+    +'<div class="podium">'+order.map(function(p,i){
+      return '<div class="pod">'+avatarSVG(p.avatar)+'<div class="pod-name">'+esc(p.name)+'</div>'
+        +'<div class="pod-score">'+p.score+' pts</div>'
+        +'<div class="block" style="height:'+heights[i]+'px;background:'+medals[i]+'">'+ranks[i]+'</div></div>';
+    }).join("")+'</div>'
+    +mpAwardsHTML(state)
+    +'<div class="points-list">'+ranked.map(function(p,i){
+      return '<div><span>'+(i+1)+'. '+esc(p.name)+(p.id===MP.myId?" (you)":"")+'</span><b>'+p.score+'</b></div>';
+    }).join("")+'</div>'
+    +(MP.role==="host"
+      ?'<div class="ov-actions"><button class="btn btn-green" id="mpAgainBtn">Play again</button>'
+        +'<button class="btn btn-ghost" id="mpLobbyBtn">Back to room lobby</button></div>'
+      :'<p class="next-up">Waiting for the host to start again or go back to the room lobby.</p>'
+        +'<div class="ov-actions"><button class="btn btn-ghost" id="mpLeaveBtn">Leave room</button></div>'));
+  var again=mpEl("mpAgainBtn"), lobby=mpEl("mpLobbyBtn"), leave=mpEl("mpLeaveBtn");
+  if(again)again.addEventListener("click",function(){sfx.pick();mpStartGame()});
+  if(lobby)lobby.addEventListener("click",function(){mpBackToLobby("Back in the room lobby. Start again when everyone is ready.")});
+  if(leave)leave.addEventListener("click",function(){mpLeaveRoom()});
+  mpEl("timerText").textContent="-";
+  mpEl("timeFill").style.width="0%";
+  sfx.fanfare();
+  confetti(mpEl("canvasShell"),110);
+}
+
+/* ---------- chat helpers ---------- */
+function mpBroadcastChat(player,text,cls){
+  if(player)addMsg(player,text,cls||"");
+  else systemMsg(text);
+  mpBroadcast({t:"chat",system:!player,name:player?player.name:"",
+               avatar:player?player.avatar:null,text:text,cls:cls||""});
+}
+function mpWarn(id,text){
+  if(id==="host")systemMsg(text);
+  else mpSendTo(id,{t:"warn",text:text});
+}
+function mpToastTo(id,text){
+  if(id==="host")toast(text);
+  else mpSendTo(id,{t:"toast",text:text});
+}
+function mpShowCloseGuess(text,heat){
+  var me=mpMe()||{name:MP.myName,avatar:myAvatar};
+  var box=mpEl("chatMsgs"), div=document.createElement("div");
+  div.className="msg close";
+  div.innerHTML=avatarSVG(me.avatar,"m-av")
+    +'<div class="bubble"><b>'+esc(me.name)+':</b> '+esc(text)+' (so close, '+esc(heat)+')</div>';
+  box.appendChild(div); box.scrollTop=box.scrollHeight;
+  var input=mpEl("chatInput");
+  input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+  sfx.close();
+}
+function mpSubmitChat(text){
+  if(mpIsHost())mpHandleGuess("host",text);
+  else mpSendHost({t:"guess",text:text});
+}
+function mpHandleGuess(id,text){
+  if(!mpIsHost())return;
+  var player=mpPlayer(id);
+  text=String(text||"").trim().slice(0,60);
+  if(!player||!text)return;
+  if(MP.phase!=="draw"){mpBroadcastChat(player,text);return}
+  var guess=norm(text), word=norm(MP.word);
+  if(id===MP.drawerId||MP.guessed[id]){
+    if(word&&guess.indexOf(word)>=0){mpWarn(id,"Do not give the word away!");return}
+    mpBroadcastChat(player,text);
+    return;
+  }
+  if(guess===word){mpRegisterCorrect(id);return}
+  if(isClose(guess,word)){
+    var heat=lev(guess,word)<=1?"very hot!":"getting warm";
+    if(id==="host")mpShowCloseGuess(text,heat);
+    else mpSendTo(id,{t:"closeGuess",text:text,heat:heat});
+    return;
+  }
+  mpBroadcastChat(player,text);
+}
+function mpRegisterCorrect(id){
+  if(MP.guessed[id]||MP.phase!=="draw")return;
+  var p=mpPlayer(id);
+  if(!p)return;
+  var firstBonus=Object.keys(MP.guessed).length===0?50:0;
+  p.streak=(p.streak||0)+1;
+  p.bestStreak=Math.max(p.bestStreak||0,p.streak);
+  var streakBonus=p.streak>=2?Math.min(p.streak-1,4)*25:0;
+  var diffBonus=MP.wordMeta&&MP.wordMeta.diff==="hard"?40:0;
+  var remaining=Math.max(0,MP.deadline-Date.now());
+  var base=Math.round(100+400*(remaining/MP.duration));
+  base-=(MP.hintPenalty[id]||0);
+  var pts=Math.max(50,base)+firstBonus+streakBonus+diffBonus;
+  var secs=(Date.now()-MP.drawStartAt)/1000;
+  if(secs<MP.fastest.secs)MP.fastest={name:p.name,secs:secs};
+  MP.guessed[id]=true;
+  MP.turnPoints[id]=pts;
+  p.score+=pts;
+  var tags=[];
+  if(firstBonus)tags.push("first +50");
+  if(streakBonus)tags.push("streak x"+p.streak+" +"+streakBonus);
+  if(diffBonus)tags.push("hard word +40");
+  mpBroadcastChat(p,"guessed the word! +"+pts+(tags.length?" ("+tags.join(", ")+")":""),"correct");
+  if(id==="host"){
+    sfx.correct();
+    if(p.streak>=2)sfx.streak();
+    confetti(mpEl("canvasShell"),firstBonus?70:46);
+  }else{
+    mpSendTo(id,{t:"correct",pts:pts});
+  }
+  mpBroadcastState();
+  mpCheckAllGuessed();
+}
+function mpCheckAllGuessed(){
+  if(!mpIsHost()||MP.phase!=="draw"||MP.endScheduled)return;
+  var guessers=MP.players.filter(function(p){return p.id!==MP.drawerId});
+  if(!guessers.length)return;
+  var left=guessers.filter(function(p){return !MP.guessed[p.id]});
+  if(left.length===0){
+    MP.endScheduled=true;
+    mpBroadcastChat(null,"Everyone got it!");
+    setTimeout(function(){if(mpIsHost()&&MP.phase==="draw")mpEndTurn()},1300);
+  }else if(left.length===1&&guessers.length>1){
+    var remaining=MP.deadline-Date.now();
+    if(remaining>15000){
+      MP.deadline=Date.now()+15000;
+      mpBroadcastChat(null,"Only "+left[0].name+" left. Hurry!");
+      mpRevealSharedLetter();
+      mpBroadcastState();
+    }
+  }
+}
+function mpHandleHint(id){
+  if(!mpIsHost()||MP.phase!=="draw")return;
+  if(id===MP.drawerId){mpToastTo(id,"You are the drawer, so no hints needed");return}
+  if(MP.guessed[id]){mpToastTo(id,"You already guessed it");return}
+  var seen=mpRevealedFor(id);
+  var idxs=[];
+  for(var i=0;i<MP.word.length;i++)
+    if(MP.word[i]!==" "&&!seen[i])idxs.push(i);
+  if(!idxs.length){mpToastTo(id,"Every letter is already revealed");return}
+  if(!MP.revealedPersonal[id])MP.revealedPersonal[id]={};
+  MP.revealedPersonal[id][pick(idxs)]=true;
+  MP.hintPenalty[id]=(MP.hintPenalty[id]||0)+60;
+  mpToastTo(id,"Letter shown. You lose 60 points from your guess.");
+  mpSendStateTo(id);
+}
+function mpRevealSharedLetter(){
+  var idxs=[];
+  for(var i=0;i<MP.word.length;i++)
+    if(MP.word[i]!==" "&&!MP.revealedShared[i])idxs.push(i);
+  if(!idxs.length)return false;
+  MP.revealedShared[pick(idxs)]=true;
+  return true;
+}
+function mpFloatReact(kind){
+  if(kind==="like")floatHeart(true);
+  else if(kind==="star"){floatHeart(true,"star");floatHeart(true,"star")}
+  else if(kind==="fire"){floatHeart(true,"fire");floatHeart(true,"fire")}
+  else floatHeart(false);
+}
+function mpReact(kind){
+  if(!MP.active)return;
+  if(MP.phase!=="draw"){toast("Reactions open while someone draws");return}
+  mpFloatReact(kind);
+  if(kind==="meh")sfx.close(); else sfx.like();
+  if(mpIsHost())mpHandleReact("host",kind,true);
+  else mpSendHost({t:"react",kind:kind});
+}
+function mpHandleReact(id,kind,alreadyFloated){
+  if(!mpIsHost()||MP.phase!=="draw")return;
+  if(["like","star","fire","meh"].indexOf(kind)<0)return;
+  if(!alreadyFloated){
+    mpFloatReact(kind);
+    mpBroadcast({t:"react",kind:kind},id);
+  }else{
+    mpBroadcast({t:"react",kind:kind});
+  }
+  if(kind!=="like")return;
+  var drawer=mpDrawer();
+  if(!drawer)return;
+  if(id===MP.drawerId){mpToastTo(id,"Friends will rate your drawing");return}
+  if(MP.likedBy[id])return;
+  MP.likedBy[id]=true;
+  drawer.score+=15;
+  drawer.likes=(drawer.likes||0)+1;
+  mpToastTo(id,drawer.name+" gets +15 for your like");
+  mpBroadcastState();
+}
+function mpHint(){
+  if(!MP.active)return;
+  if(MP.phase!=="draw"){toast("Hints open while someone draws");return}
+  if(MP.drawerId===MP.myId){toast("You are the drawer, so no hints needed");return}
+  if(MP.view&&MP.view.guessedIds.indexOf(MP.myId)>=0){toast("You already guessed it");return}
+  if(mpIsHost())mpHandleHint("host");
+  else mpSendHost({t:"hint"});
+}
+
+/* ---------- host game flow ---------- */
+function mpStartGame(){
+  if(!mpIsHost())return;
+  mpReadSettings();
+  if(MP.players.length<2){toast("You need at least 2 players to start");return}
+  MP.players.forEach(function(p){p.score=0;p.streak=0;p.bestStreak=0;p.likes=0});
+  MP.order=shuffle(MP.players.map(function(p){return p.id}));
+  MP.round=1; MP.drawnThisRound={}; MP.usedWords={};
+  MP.fastest={name:null,secs:Infinity};
+  mpBroadcast({t:"gameStart"});
+  mpEl("chatMsgs").innerHTML="";
+  MP.lastOverlayKey="";
+  mpShowGame();
+  mpBroadcastChat(null,"Game started! "+MP.settings.rounds+" round"
+    +(MP.settings.rounds>1?"s":"")+", "+MP.settings.time+" seconds per drawing.");
+  sfx.turn();
+  mpStartTurn();
+  mpStartHostLoops();
+}
+function mpStartHostLoops(){
+  clearInterval(MP.tickInt); clearInterval(MP.syncInt);
+  MP.tickInt=setInterval(mpHostTick,200);
+  MP.syncInt=setInterval(function(){
+    if(mpIsHost()&&(MP.phase==="draw"||MP.phase==="choose"))mpBroadcastState();
+  },5000);
+}
+function mpStartTurn(){
+  if(!mpIsHost())return;
+  var candidates=MP.order.map(mpPlayer).filter(function(p){
+    return p&&!MP.drawnThisRound[p.id];
+  });
+  if(!candidates.length){
+    MP.round++;
+    MP.drawnThisRound={};
+    candidates=MP.order.map(mpPlayer).filter(Boolean);
+    if(MP.round>MP.settings.rounds||!candidates.length){mpGameOver();return}
+  }
+  var drawer=candidates[0];
+  MP.drawerId=drawer.id;
+  MP.drawnThisRound[drawer.id]=true;
+  MP.guessed={}; MP.turnPoints={}; MP.revealedShared={}; MP.revealedPersonal={};
+  MP.hintPenalty={}; MP.likedBy={}; MP.word=""; MP.wordMeta=null;
+  MP.endScheduled=false; MP.phase="choose"; MP.lastOverlayKey="";
+  clearCanvas(); undoStack=[]; redoStack=[];
+  MP.remoteUndo=[]; MP.remoteRedo=[]; MP.shapeBase=null;
+  mpBroadcast({t:"draw",op:{op:"reset"}});
+  var pool=wordPool(MP.settings.pack,false,MP.settings.custom)
+    .filter(function(w){return !MP.usedWords[w.word]});
+  if(pool.length<MP.settings.choices){
+    MP.usedWords={};
+    pool=wordPool(MP.settings.pack,false,MP.settings.custom);
+  }
+  MP.choices=shuffle(pool).slice(0,MP.settings.choices);
+  MP.deadline=Date.now()+15000; MP.duration=15000;
+  mpBroadcastState();
+  mpSendChoices(drawer.id);
+  mpBroadcastChat(null,drawer.id==="host"?"It is your turn to draw!":drawer.name+" is choosing a word...");
+  mpTickUI();
+}
+function mpSendChoices(id){
+  var choices=MP.choices.map(function(c){
+    return {word:c.word,cat:c.cat,diff:c.diff};
+  });
+  if(id==="host")mpShowChoices(choices);
+  else mpSendTo(id,{t:"choices",choices:choices});
+}
+function mpHandlePick(id,word){
+  if(!mpIsHost()||MP.phase!=="choose"||MP.drawerId!==id)return;
+  var valid=MP.choices.some(function(c){return c.word===word});
+  if(valid)mpBeginDraw(word);
+}
+function mpBeginDraw(word){
+  if(!mpIsHost()||MP.phase!=="choose")return;
+  MP.word=word;
+  MP.usedWords[word]=true;
+  var found=MP.choices.find(function(c){return c.word===word});
+  MP.wordMeta=found?{cat:found.cat,diff:found.diff}:metaOf(word);
+  MP.phase="draw";
+  MP.drawStartAt=Date.now();
+  MP.deadline=Date.now()+MP.settings.time*1000;
+  MP.duration=MP.settings.time*1000;
+  MP.lastOverlayKey="";
+  clearCanvas(); undoStack=[]; redoStack=[];
+  MP.remoteUndo=[]; MP.remoteRedo=[]; MP.shapeBase=null;
+  mpBroadcast({t:"draw",op:{op:"reset"}});
+  hideOverlay();
+  var drawer=mpDrawer();
+  mpBroadcastState();
+  mpBroadcastChat(null,drawer.id==="host"?"You are drawing now. Good luck!":drawer.name+" is drawing now!");
+  sfx.turn();
+  mpTickUI();
+}
+function mpEndTurn(){
+  if(!mpIsHost()||MP.phase!=="draw")return;
+  MP.phase="reveal";
+  MP.lastOverlayKey="";
+  MP.players.forEach(function(p){
+    if(p.id!==MP.drawerId&&!MP.guessed[p.id])p.streak=0;
+  });
+  var guesserCount=Object.keys(MP.guessed).length;
+  var drawer=mpDrawer();
+  var drawerPts=guesserCount*40
+    +(guesserCount>0&&guesserCount===MP.players.length-1?100:0);
+  if(drawer&&drawerPts>0){
+    drawer.score+=drawerPts;
+    MP.turnPoints[MP.drawerId]=drawerPts;
+  }
+  MP.deadline=Date.now()+8000; MP.duration=8000;
+  mpBroadcastState();
+  mpBroadcastChat(null,"The word was \""+MP.word+"\".");
+  if(guesserCount>0)sfx.pick();
+  mpTickUI();
+}
+function mpAdvance(){
+  if(!mpIsHost()||MP.phase!=="reveal")return;
+  var candidates=MP.order.map(mpPlayer).filter(function(p){
+    return p&&!MP.drawnThisRound[p.id];
+  });
+  if(!candidates.length&&MP.round>=MP.settings.rounds){mpGameOver();return}
+  sfx.turn();
+  mpStartTurn();
+}
+function mpGameOver(){
+  if(!mpIsHost())return;
+  MP.phase="over";
+  MP.lastOverlayKey="";
+  MP.deadline=Date.now(); MP.duration=1;
+  mpBroadcastState();
+  mpBroadcastChat(null,"Game over. Well played, everyone!");
+}
+function mpBackToLobby(msg){
+  if(!mpIsHost())return;
+  MP.phase="lobby"; MP.drawerId=null; MP.word=""; MP.wordMeta=null;
+  MP.guessed={}; MP.turnPoints={}; MP.lastOverlayKey="";
+  clearInterval(MP.syncInt);
+  mpBroadcast({t:"toLobby",msg:msg||""});
+  mpShowRoom();
+  if(msg)mpSetStatus(msg);
+  else mpSetStatus("Room is live. Share the code or invite link with your friends.");
+  mpBroadcastState();
+}
+function mpHostTick(){
+  if(!mpIsHost())return;
+  mpTickUI();
+  if(MP.phase==="draw"){
+    var remaining=MP.deadline-Date.now();
+    var frac=1-Math.max(0,remaining)/MP.duration;
+    var letters=MP.word.replace(/ /g,"").length;
+    var target=frac>.72?Math.min(3,Math.floor(letters/2)):frac>.48?1:0;
+    var revealedCount=Object.keys(MP.revealedShared).length;
+    var changed=false;
+    while(revealedCount<target){
+      if(!mpRevealSharedLetter())break;
+      revealedCount++; changed=true;
+    }
+    if(changed)mpBroadcastState();
+  }
+  if(Date.now()>=MP.deadline){
+    if(MP.phase==="choose"&&MP.choices.length)mpBeginDraw(pick(MP.choices).word);
+    else if(MP.phase==="draw")mpEndTurn();
+    else if(MP.phase==="reveal")mpAdvance();
+  }
+}
+function mpTickUI(){
+  if(!MP.active||MP.phase==="lobby"||MP.phase==="over")return;
+  var remaining=Math.max(0,MP.deadline-Date.now());
+  var secs=Math.ceil(remaining/1000);
+  mpEl("timerText").textContent=secs;
+  var pct=Math.max(0,Math.min(100,remaining/MP.duration*100));
+  var fill=mpEl("timeFill");
+  fill.style.width=pct+"%";
+  mpEl("timerPill").style.setProperty("--p",pct);
+  var low=(MP.phase==="draw"&&secs<=10)||(MP.phase==="choose"&&secs<=5);
+  fill.classList.toggle("low",low);
+  mpEl("timerPill").classList.toggle("low",low);
+  var cc=mpEl("chooseCount");
+  if(cc)cc.textContent=secs;
+}
+setInterval(function(){
+  if(MP.active&&MP.role==="guest")mpTickUI();
+},200);
+
+/* ---------- drawing sync ---------- */
+function mpDrawEmit(op){
+  if(!MP.active||MP.phase!=="draw"||MP.drawerId!==MP.myId)return;
+  if(mpIsHost())mpBroadcast({t:"draw",op:op});
+  else mpSendHost({t:"draw",op:op});
+}
+function mpCopyCanvas(){
+  var c=document.createElement("canvas");
+  c.width=CW; c.height=CH;
+  c.getContext("2d").drawImage(canvas,0,0);
+  return c;
+}
+function mpPushRemoteUndo(){
+  MP.remoteUndo.push(mpCopyCanvas());
+  if(MP.remoteUndo.length>30)MP.remoteUndo.shift();
+  MP.remoteRedo=[];
+}
+function mpDrawStar(x,y,R,rot,color){
+  ctx.fillStyle=color; ctx.strokeStyle=color; ctx.lineJoin="round";
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var rad=i%2?R*.45:R, a=rot-Math.PI/2+i*Math.PI/5;
+    var px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad;
+    if(i)ctx.lineTo(px,py); else ctx.moveTo(px,py);
+  }
+  ctx.closePath(); ctx.fill();
+}
+function mpApplyDraw(op){
+  if(!op||!op.op)return;
+  if(op.op==="reset"){
+    clearCanvas(); undoStack=[]; redoStack=[];
+    MP.remoteUndo=[]; MP.remoteRedo=[]; MP.shapeBase=null;
+    return;
+  }
+  if(op.op==="begin"){mpPushRemoteUndo();return}
+  if(op.op==="seg"){
+    ctx.strokeStyle=op.tool==="eraser"?"#ffffff":op.color;
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    var pts=op.pts||[];
+    if(pts.length===1){
+      ctx.lineWidth=pts[0][2]||op.size||8;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0],pts[0][1]);
+      ctx.lineTo(pts[0][0]+.1,pts[0][1]+.1);
+      ctx.stroke();
+    }
+    for(var i=1;i<pts.length;i++){
+      ctx.lineWidth=pts[i][2]||op.size||8;
+      ctx.beginPath();
+      ctx.moveTo(pts[i-1][0],pts[i-1][1]);
+      ctx.lineTo(pts[i][0],pts[i][1]);
+      ctx.stroke();
+    }
+    strokeCount++;
+    return;
+  }
+  if(op.op==="spray"){
+    ctx.fillStyle=op.color;
+    (op.dots||[]).forEach(function(d){
+      ctx.beginPath();
+      ctx.arc(d[0],d[1],d[2],0,Math.PI*2);
+      ctx.fill();
+    });
+    strokeCount++;
+    return;
+  }
+  if(op.op==="stamp"){
+    mpDrawStar(op.x,op.y,op.R,op.rot,op.color);
+    strokeCount++;
+    return;
+  }
+  if(op.op==="fill"){
+    mpPushRemoteUndo();
+    floodFill(Math.round(op.x),Math.round(op.y),op.color);
+    strokeCount++;
+    return;
+  }
+  if(op.op==="shapeStart"){
+    mpPushRemoteUndo();
+    MP.shapeBase=mpCopyCanvas();
+    return;
+  }
+  if(op.op==="shape"){
+    if(MP.shapeBase){
+      ctx.clearRect(0,0,CW,CH);
+      ctx.drawImage(MP.shapeBase,0,0);
+    }
+    ctx.strokeStyle=op.color;
+    ctx.lineWidth=op.size;
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath();
+    if(op.tool==="line"){ctx.moveTo(op.x1,op.y1);ctx.lineTo(op.x2,op.y2)}
+    else if(op.tool==="rect"){ctx.rect(op.x1,op.y1,op.x2-op.x1,op.y2-op.y1)}
+    else{
+      ctx.ellipse((op.x1+op.x2)/2,(op.y1+op.y2)/2,
+        Math.abs(op.x2-op.x1)/2,Math.abs(op.y2-op.y1)/2,0,0,Math.PI*2);
+    }
+    ctx.stroke();
+    if(op.final){MP.shapeBase=null;strokeCount++}
+    return;
+  }
+  if(op.op==="undo"){
+    if(MP.remoteUndo.length){
+      MP.remoteRedo.push(mpCopyCanvas());
+      var prev=MP.remoteUndo.pop();
+      ctx.clearRect(0,0,CW,CH);
+      ctx.drawImage(prev,0,0);
+    }
+    return;
+  }
+  if(op.op==="redo"){
+    if(MP.remoteRedo.length){
+      MP.remoteUndo.push(mpCopyCanvas());
+      var next=MP.remoteRedo.pop();
+      ctx.clearRect(0,0,CW,CH);
+      ctx.drawImage(next,0,0);
+    }
+    return;
+  }
+  if(op.op==="clear"){
+    mpPushRemoteUndo();
+    clearCanvas();
+    return;
+  }
+}
+
+/* ---------- leaving ---------- */
+function mpLeaveRoom(){
+  if(!MP.active){mpShowHome();return}
+  MP.intentionalLeave=true;
+  if(mpIsHost()){
+    mpBroadcast({t:"hostLeft"});
+  }else{
+    mpSendHost({t:"bye"});
+  }
+  var peer=MP.peer;
+  setTimeout(function(){try{if(peer)peer.destroy()}catch(e){}},250);
+  mpReset();
+  mpShowHome();
+  toast("You left the room");
+}
+function mpLeaveFromGame(){
+  if(mpIsHost()){
+    mpBackToLobby("Game ended by the host. Start again when everyone is ready.");
+    toast("Back to the room lobby");
+  }else{
+    mpLeaveRoom();
+  }
+}
+
+/* ---------- copy and share ---------- */
+function mpCopyText(text,okMsg){
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;
+    ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{document.execCommand("copy");toast(okMsg)}
+    catch(e){toast("Copy failed. Long press the link to copy it.")}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(okMsg)},fallback);
+  }else fallback();
+}
+
+/* ---------- wiring ---------- */
+mpEl("createRoomBtn").addEventListener("click",mpCreateRoom);
+mpEl("joinRoomBtn").addEventListener("click",mpJoinRoom);
+mpEl("joinCodeInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter")mpJoinRoom();
+});
+mpEl("joinCodeInput").addEventListener("input",function(e){
+  e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+});
+mpEl("startRoomBtn").addEventListener("click",function(){sfx.pick();mpStartGame()});
+mpEl("leaveRoomBtn").addEventListener("click",mpLeaveRoom);
+mpEl("copyCodeBtn").addEventListener("click",function(){
+  if(MP.code)mpCopyText(MP.code,"Room code copied: "+MP.code);
+});
+mpEl("copyLinkBtn").addEventListener("click",function(){
+  if(MP.code)mpCopyText(mpInviteLink(),"Invite link copied. Send it to your friends.");
+});
+mpEl("shareRoomBtn").addEventListener("click",function(){
+  if(!MP.code)return;
+  var text="Join my Skribbl private room. Room code: "+MP.code;
+  var url=mpInviteLink();
+  if(navigator.share){
+    navigator.share({title:"Skribbl private room",text:text,url:url})
+      .catch(function(){});
+  }else{
+    mpCopyText(text+" Link: "+url,"Invite copied. Paste it to your friends.");
+  }
+});
+["rRounds","rTime","rChoices","rPack","rCustom"].forEach(function(id){
+  mpEl(id).addEventListener("change",function(){
+    if(mpIsHost()){mpReadSettings();mpBroadcastState()}
+  });
+});
+mpEl("rCustom").addEventListener("blur",function(){
+  if(mpIsHost()){mpReadSettings();mpBroadcastState()}
+});
+var roomSoundBtn=mpEl("soundBtnRoom");
+if(roomSoundBtn){
+  roomSoundBtn.innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;
+  roomSoundBtn.addEventListener("click",function(){
+    toggleSound();
+    roomSoundBtn.innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;
+  });
+}
+window.addEventListener("beforeunload",function(){
+  if(!MP.active)return;
+  if(mpIsHost())mpBroadcast({t:"hostLeft"});
+  else mpSendHost({t:"bye"});
+});
+
+/* invite link: ?room=CODE prefills the join box */
+(function(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var room=(params.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(room){
+      mpEl("joinCodeInput").value=room.slice(0,8);
+      setTimeout(function(){
+        toast("Room code filled. Enter your name and tap Join room.");
+        mpEl("nameInput").focus();
+      },350);
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

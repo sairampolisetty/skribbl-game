@@ -4,10 +4,15 @@ A modern drawing and guessing game. Draw the word, guess what others draw, and s
 
 Play here: https://sairampolisetty.github.io/skribbl-game/
 
-Open index.html in a browser to play locally. You play against 5 bots, so no server is needed.
+## Play with friends
+
+Open the link, enter your name, and tap Create private room. Share the room code or invite link with friends. They open the link, enter their name, and join. The host presses Start when everyone is in. The host must keep the tab open during the game.
+
+You can also play solo against 5 bots. Open index.html in a browser to play locally.
 
 ## Versions
 
-- v2.1 (main branch): v2 plus full responsive layout for desktop, laptop, tablet and phones down to 320px.
+- v3 (main branch): private rooms for friends with room code and invite link, plus solo bots.
+- v2.1 (v2.1 branch): v2 plus full responsive layout for desktop, laptop, tablet and phones down to 320px.
 - v2 (v2 branch): glass style redesign, streaks, reactions, category clues, spray and stamp tools, end game awards.
 - v1 (v1 branch): the first version. Switch to the v1 branch to get it back exactly as it was.

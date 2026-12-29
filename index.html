@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Skribbl Game v3</title>
+<title>Skribbl Game v3.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -732,7 +732,7 @@ button{min-height:44px}
 <!-- HOME -->
 <main class="wrap" id="homeScreen">
   <div class="topbar">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Draw. Guess. Repeat.</span><span class="version-badge">v3.0</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Draw. Guess. Repeat.</span><span class="version-badge">v3.1</span></div>
     <div style="display:flex;gap:10px">
       <button class="icon-btn" id="soundBtnHome" aria-label="Toggle sound"></button>
       <a class="icon-btn" href="#howToPlay" aria-label="How to play" style="text-decoration:none">
@@ -821,7 +821,7 @@ button{min-height:44px}
         <span class="i-ico" style="background:rgba(83,227,61,.18);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
         <h2>What you get</h2>
       </div>
-      <div class="news-item"><span class="tag" style="background:var(--purple);color:#fff">v3</span><div><b>Private rooms with friends</b><span>Create a room, share the code or link, and draw and guess together live. No bots in private rooms.</span></div></div>
+      <div class="news-item"><span class="tag" style="background:var(--purple);color:#fff">v3.1</span><div><b>Private rooms, fixed for groups</b><span>Up to 8 friends can join one room. If a connection drops, the room reconnects and joining retries on its own.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--yellow);color:var(--ink)">New</span><div><b>Streaks and bonuses</b><span>Guess right turn after turn to build a streak. First guess and hard words pay extra.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--sky);color:#06264d">Tools</span><div><b>Drawing tools</b><span>Brush, spray, star stamp, fill, eraser, shapes, undo, redo and 24 colors.</span></div></div>
       <div class="news-item"><span class="tag" style="background:var(--pink);color:#fff">React</span><div><b>Reactions that score</b><span>Like, star or fire a drawing. Likes give the drawer bonus points, and bots rate yours too.</span></div></div>
@@ -839,7 +839,7 @@ button{min-height:44px}
     </article>
   </section>
 
-  <footer>Version 3.0. Play with bots, or create a private room and invite your friends. Nothing to install.</footer>
+  <footer>Version 3.1. Play with bots, or create a private room and invite your friends. Nothing to install.</footer>
 </main>
 
 <!-- GAME -->
@@ -921,7 +921,7 @@ button{min-height:44px}
 <!-- PRIVATE ROOM LOBBY -->
 <main class="wrap hidden" id="roomScreen">
   <div class="topbar">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Private room</span><span class="version-badge">v3.0</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill"><span class="dot"></span> Private room</span><span class="version-badge">v3.1</span></div>
     <button class="icon-btn" id="soundBtnRoom" aria-label="Toggle sound"></button>
   </div>
 
@@ -2194,7 +2194,9 @@ var MP={
   deadline:0, duration:1, tickInt:null, syncInt:null, usedWords:{},
   fastest:{name:null,secs:Infinity}, drawStartAt:0, endScheduled:false,
   view:null, lastOverlayKey:"", remoteUndo:[], remoteRedo:[], shapeBase:null,
-  connectTimer:null, createTries:0, statusError:false
+  connectTimer:null, createTries:0, statusError:false,
+  joinTries:0, joinDeadline:0, joinResendTimer:null, attemptSeq:0,
+  reconnectTimer:null, reconnectTries:0, brokerTimer:null, brokerSince:0, everOpen:false
 };
 var MP_PREFIX="skribbl3-";
 var MP_MAX=8;
@@ -2205,11 +2207,9 @@ function mpMe(){return MP.players.find(function(p){return p.id===MP.myId})||null
 function mpPlayer(id){return MP.players.find(function(p){return p.id===id})||null}
 function mpDrawer(){return mpPlayer(MP.drawerId)}
 function mpInviteLink(){
-  var base="";
-  try{
-    if(location.origin&&location.origin!=="null")base=location.origin+location.pathname;
-  }catch(e){base=""}
-  return base+"?room="+MP.code;
+  /* the public game link, so the invite works wherever the host opened
+     the game. Friends land on the join box with the code filled in. */
+  return "https://sairampolisetty.github.io/skribbl-game/?room="+MP.code;
 }
 function mpMakeCode(){
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out="";
@@ -2248,6 +2248,80 @@ function mpWaitPeer(cb){
     }
     setTimeout(attempt,250);
   })();
+}
+function mpPeerOptions(){
+  return {debug:0,pingInterval:5000,config:{iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"},
+    {urls:"stun:stun2.l.google.com:19302"},
+    {urls:"stun:stun.cloudflare.com:3478"}
+  ]}};
+}
+/* every guest gets a fresh random peer id, never tied to the room code or
+   the player name, so friends can never collide with each other */
+function mpGuestId(){
+  var chars="abcdefghijklmnopqrstuvwxyz0123456789", out="skribbl3-g-";
+  var buf=null;
+  try{buf=new Uint8Array(20);crypto.getRandomValues(buf)}catch(e){buf=null}
+  for(var i=0;i<20;i++){
+    var n=buf?buf[i]:Math.floor(Math.random()*256);
+    out+=chars[n%chars.length];
+  }
+  return out;
+}
+/* Reconnect to the connection service with backoff. This matters most for
+   the host: friends already in the room stay connected directly, but new
+   friends can only find the room while the host is registered with the
+   service. A dropped registration is exactly how a room ends up taking
+   only the first friend and telling everyone else it was not found.
+   Reconnecting instantly in a loop can also collide with the host's own
+   old registration, so waits grow between tries. */
+function mpScheduleReconnect(peer,immediate){
+  if(!MP.active||MP.peer!==peer||!peer||peer.destroyed||MP.intentionalLeave)return;
+  if(MP.reconnectTimer)return;
+  var delay=immediate?300:Math.min(1000*Math.pow(2,MP.reconnectTries),10000)+Math.floor(Math.random()*400);
+  MP.reconnectTries++;
+  MP.reconnectTimer=setTimeout(function(){
+    MP.reconnectTimer=null;
+    if(!MP.active||MP.peer!==peer||peer.destroyed||MP.intentionalLeave)return;
+    if(peer.open){MP.peerOpen=true;MP.everOpen=true;MP.reconnectTries=0;return}
+    if(peer.disconnected){
+      MP.brokerSince=Date.now();
+      try{peer.reconnect()}catch(e){mpScheduleReconnect(peer)}
+    }else{
+      mpScheduleReconnect(peer);
+    }
+  },delay);
+}
+function mpBrokerWatchdog(){
+  clearInterval(MP.brokerTimer);
+  MP.brokerTimer=setInterval(function(){
+    if(!MP.active||!MP.peer||MP.intentionalLeave)return;
+    var peer=MP.peer;
+    if(peer.destroyed)return;
+    if(peer.open){
+      if(!MP.peerOpen){MP.peerOpen=true;MP.everOpen=true;MP.reconnectTries=0}
+      return;
+    }
+    if(MP.role==="guest"&&!MP.joined)return; /* join retries handle this */
+    MP.peerOpen=false;
+    if(peer.disconnected){mpScheduleReconnect(peer);return}
+    /* stuck half-connected for too long: recycle only the service socket.
+       Direct friend connections stay up while this happens. */
+    if(MP.brokerSince&&Date.now()-MP.brokerSince>18000){
+      MP.brokerSince=Date.now();
+      try{peer.disconnect()}catch(e){}
+      mpScheduleReconnect(peer);
+    }
+  },4000);
+}
+function mpBrokerKick(){
+  if(!MP.active||!MP.peer||MP.intentionalLeave)return;
+  if(MP.role==="guest"&&!MP.joined)return;
+  if(MP.peer.disconnected&&!MP.peer.destroyed){
+    MP.peerOpen=false;
+    mpScheduleReconnect(MP.peer,true);
+  }
 }
 function mpNum(v,fallback){
   v=Number(v);
@@ -2333,6 +2407,8 @@ function mpShowHome(){
 }
 function mpReset(){
   clearInterval(MP.tickInt); clearInterval(MP.syncInt); clearTimeout(MP.connectTimer);
+  clearTimeout(MP.reconnectTimer); clearInterval(MP.brokerTimer);
+  clearInterval(MP.joinResendTimer); MP.attemptSeq++;
   MP.active=false; MP.role=null; MP.peer=null; MP.code=""; MP.myId=""; MP.myName="";
   MP.conns={}; MP.hostConn=null; MP.peerOpen=false; MP.joined=false;
   MP.intentionalLeave=false; MP.players=[]; MP.phase="lobby"; MP.round=1;
@@ -2342,6 +2418,8 @@ function mpReset(){
   MP.usedWords={}; MP.fastest={name:null,secs:Infinity}; MP.endScheduled=false;
   MP.view=null; MP.lastOverlayKey=""; MP.remoteUndo=[]; MP.remoteRedo=[];
   MP.shapeBase=null; MP.createTries=0; MP.statusError=false;
+  MP.joinTries=0; MP.joinDeadline=0; MP.reconnectTimer=null; MP.reconnectTries=0;
+  MP.brokerTimer=null; MP.brokerSince=0; MP.everOpen=false;
   userCanDraw=false;
   mpEl("toolbar").classList.add("disabled");
   canvas.classList.add("locked");
@@ -2377,11 +2455,12 @@ function mpRenderRoom(){
   var startBtn=mpEl("startRoomBtn"), hint=mpEl("roomHint");
   if(MP.role==="host"){
     startBtn.classList.remove("hidden");
-    var ready=MP.peerOpen&&MP.players.length>=2;
+    var ready=MP.players.length>=2;
     startBtn.disabled=!ready;
     startBtn.textContent=MP.players.length>=2?"Start game ("+MP.players.length+" players)":"Start game";
-    hint.textContent=!MP.peerOpen?"Room is connecting. If this takes long, check your internet."
+    hint.textContent=!MP.peerOpen&&MP.players.length<2?"Room is connecting. If this takes long, check your internet."
       :MP.players.length<2?"Waiting for at least one friend to join. Then tap Start game."
+      :!MP.peerOpen?"Reconnecting the room so more friends can join. You can still start with the friends already here."
       :"Everyone is here? Tap Start game when ready.";
   }else{
     startBtn.classList.add("hidden");
@@ -2429,44 +2508,86 @@ function mpCreateRoom(){
   sfx.pick();
 }
 function mpHostConnect(){
+  if(!MP.active||MP.role!=="host")return;
   var peer;
-  try{peer=new Peer(MP_PREFIX+MP.code.toLowerCase(),{debug:0})}
+  try{peer=new Peer(MP_PREFIX+MP.code.toLowerCase(),mpPeerOptions())}
   catch(e){mpSetStatus("Could not start the room connection. Check your internet and try again.",true);return}
   MP.peer=peer;
+  MP.peerOpen=false;
+  MP.brokerSince=Date.now();
+  clearTimeout(MP.reconnectTimer); MP.reconnectTimer=null;
+  mpBrokerWatchdog();
   clearTimeout(MP.connectTimer);
   MP.connectTimer=setTimeout(function(){
-    if(MP.active&&MP.role==="host"&&!MP.peerOpen)
+    if(MP.active&&MP.role==="host"&&MP.peer===peer&&!MP.peerOpen)
       mpSetStatus("Still connecting. The connection service may be slow or blocked on this network. Your code is ready to share once the room is live.",true);
   },12000);
   peer.on("open",function(){
     if(!MP.active||MP.peer!==peer)return;
-    MP.peerOpen=true; clearTimeout(MP.connectTimer);
-    mpSetStatus("Room is live. Share the code or invite link with your friends.");
+    var wasLive=MP.everOpen;
+    MP.peerOpen=true; MP.everOpen=true; MP.reconnectTries=0; MP.brokerSince=0;
+    clearTimeout(MP.connectTimer);
+    mpSetStatus(wasLive
+      ?"Room is live again. More friends can join now with the same code."
+      :"Room is live. Share the code or invite link with your friends.");
     mpRenderRoom();
+    if(MP.players.length>1)mpBroadcastState();
   });
+  /* accept every friend who connects, for the whole lobby and game.
+     Nothing here closes after the first connection, and each friend has
+     their own peer id, so a second or third friend is never a duplicate. */
   peer.on("connection",function(conn){
     conn.on("data",function(msg){mpHostData(conn,msg)});
-    conn.on("close",function(){mpRemovePlayer(conn.peer)});
-    conn.on("error",function(){mpRemovePlayer(conn.peer)});
+    conn.on("close",function(){mpHostConnClosed(conn)});
+    conn.on("error",function(){if(!conn.open)mpHostConnClosed(conn)});
   });
   peer.on("disconnected",function(){
-    if(MP.active&&MP.peer===peer&&!peer.destroyed){try{peer.reconnect()}catch(e){}}
+    if(!MP.active||MP.peer!==peer)return;
+    MP.peerOpen=false;
+    if(MP.everOpen){
+      mpSetStatus("Room connection dropped for a moment. Reconnecting so more friends can join. Friends already here stay in.");
+      mpRenderRoom();
+    }
+    mpScheduleReconnect(peer);
   });
   peer.on("error",function(err){
     if(!MP.active||MP.peer!==peer)return;
     var type=err&&err.type;
-    if(type==="unavailable-id"&&MP.createTries<5&&!MP.peerOpen){
+    if(type==="unavailable-id"&&!MP.everOpen&&MP.players.length<=1&&MP.createTries<5){
+      /* code was already taken before the room ever went live: pick a new one */
       MP.createTries++;
       MP.code=mpMakeCode();
       mpRenderRoom();
       try{peer.destroy()}catch(e){}
-      mpHostConnect();
+      setTimeout(function(){if(MP.active&&MP.role==="host")mpHostConnect()},600);
       return;
     }
-    if(!MP.peerOpen)
-      mpSetStatus("Could not reach the connection service. Check your internet, then leave and create the room again.",true);
+    if(type==="peer-unavailable")return;
+    MP.peerOpen=false;
+    if(peer.destroyed&&!MP.everOpen&&MP.createTries<8){
+      /* service refused the first registration: retry the same code */
+      MP.createTries++;
+      mpSetStatus("Could not reach the connection service yet. Retrying...");
+      setTimeout(function(){if(MP.active&&MP.role==="host")mpHostConnect()},
+        Math.min(1500*Math.pow(2,MP.createTries),12000));
+      mpRenderRoom();
+      return;
+    }
+    /* unavailable-id here means our old registration has not expired yet.
+       Keep the same code and reconnect with backoff until it clears. */
+    if(MP.everOpen)
+      mpSetStatus("Room connection dropped for a moment. Reconnecting so more friends can join. Friends already here stay in.");
+    else
+      mpSetStatus("Could not reach the connection service yet. Retrying...");
+    mpScheduleReconnect(peer);
     mpRenderRoom();
   });
+}
+function mpHostConnClosed(conn){
+  if(!mpIsHost())return;
+  var current=MP.conns[conn.peer];
+  if(current&&current!==conn)return; /* a newer connection replaced this one */
+  mpRemovePlayer(conn.peer);
 }
 
 /* ---------- join room (guest) ---------- */
@@ -2480,53 +2601,109 @@ function mpJoinRoom(){
   }
   mpReset();
   MP.active=true; MP.role="guest"; MP.myName=name; MP.code=code;
+  MP.joinTries=0; MP.joinDeadline=Date.now()+70000;
   mpShowRoom();
   mpSetStatus("Connecting to room "+code+"...");
   mpRenderRoom();
   mpWaitPeer(function(){mpGuestConnect(code)});
 }
 function mpGuestConnect(code){
-  if(!MP.active||MP.role!=="guest"||MP.code!==code)return;
+  if(!MP.active||MP.role!=="guest"||MP.code!==code||MP.joined||MP.intentionalLeave)return;
+  MP.attemptSeq++;
+  var seq=MP.attemptSeq;
+  MP.joinTries++;
   var peer;
-  try{peer=new Peer({debug:0})}
-  catch(e){mpSetStatus("Could not start the connection. Check your internet and try again.",true);return}
+  try{peer=new Peer(mpGuestId(),mpPeerOptions())}
+  catch(e){mpGuestAttemptFailed(code,seq);return}
   MP.peer=peer;
+  MP.peerOpen=false;
+  MP.brokerSince=Date.now();
+  clearTimeout(MP.reconnectTimer); MP.reconnectTimer=null;
+  mpBrokerWatchdog();
+  if(MP.joinTries>1)
+    mpSetStatus("Still looking for room "+code+". Try "+MP.joinTries+" of 6. Ask your friend to keep the room tab open.");
   clearTimeout(MP.connectTimer);
-  MP.connectTimer=setTimeout(function(){
-    if(MP.active&&MP.role==="guest"&&!MP.joined)
-      mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
-  },15000);
+  MP.connectTimer=setTimeout(function(){mpGuestAttemptFailed(code,seq)},14000);
   peer.on("open",function(id){
-    if(!MP.active||MP.peer!==peer)return;
-    MP.peerOpen=true; MP.myId=id;
-    var conn=peer.connect(MP_PREFIX+code.toLowerCase(),{reliable:true});
+    if(!MP.active||MP.peer!==peer||seq!==MP.attemptSeq)return;
+    MP.peerOpen=true; MP.everOpen=true; MP.reconnectTries=0; MP.brokerSince=0;
+    if(MP.joined)return;
+    MP.myId=id;
+    var conn=peer.connect(MP_PREFIX+code.toLowerCase(),
+      {label:"skribbl3-"+mpGuestId(),metadata:{v:31}});
     MP.hostConn=conn;
     conn.on("open",function(){
+      if(seq!==MP.attemptSeq||MP.joined)return;
       conn.send({t:"join",name:MP.myName,avatar:mpCleanAvatar(myAvatar)});
+      /* resend until the host welcomes us, in case the first join
+         message raced the connection opening */
+      clearInterval(MP.joinResendTimer);
+      MP.joinResendTimer=setInterval(function(){
+        if(MP.joined||seq!==MP.attemptSeq||!conn.open){
+          clearInterval(MP.joinResendTimer);return;
+        }
+        try{conn.send({t:"join",name:MP.myName,avatar:mpCleanAvatar(myAvatar)})}catch(e){}
+      },2500);
     });
-    conn.on("data",function(msg){mpGuestData(msg)});
-    conn.on("close",function(){mpHostGone()});
-    conn.on("error",function(){mpHostGone()});
+    conn.on("data",function(msg){if(seq===MP.attemptSeq)mpGuestData(msg)});
+    conn.on("close",function(){
+      if(seq!==MP.attemptSeq)return;
+      if(MP.joined)mpHostGone();
+      else mpGuestAttemptFailed(code,seq);
+    });
+    conn.on("error",function(){
+      if(seq!==MP.attemptSeq||MP.joined)return;
+      mpGuestAttemptFailed(code,seq);
+    });
   });
   peer.on("disconnected",function(){
-    if(MP.active&&MP.peer===peer&&!peer.destroyed){try{peer.reconnect()}catch(e){}}
+    if(!MP.active||MP.peer!==peer||seq!==MP.attemptSeq)return;
+    MP.peerOpen=false;
+    if(MP.joined)mpScheduleReconnect(peer);
+    else mpGuestAttemptFailed(code,seq);
   });
   peer.on("error",function(err){
-    if(!MP.active||MP.peer!==peer)return;
+    if(!MP.active||MP.peer!==peer||seq!==MP.attemptSeq)return;
     var type=err&&err.type;
-    if(type==="peer-unavailable"&&!MP.joined){
-      clearTimeout(MP.connectTimer);
-      mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
-    }else if(!MP.joined){
-      mpSetStatus("Connection failed. Check your internet and try joining again.",true);
+    if(MP.joined){
+      if(type!=="peer-unavailable")mpScheduleReconnect(peer);
+      return;
     }
-    mpRenderRoom();
+    /* peer-unavailable only means the host was not registered at that
+       second. The host may be reconnecting, so retry instead of
+       declaring the room gone on the first answer. */
+    mpGuestAttemptFailed(code,seq);
   });
 }
+function mpGuestAttemptFailed(code,seq){
+  if(seq!==MP.attemptSeq)return;
+  if(!MP.active||MP.role!=="guest"||MP.joined||MP.intentionalLeave)return;
+  clearTimeout(MP.connectTimer);
+  clearInterval(MP.joinResendTimer);
+  MP.attemptSeq++; /* ignore every event from the failed attempt */
+  var oldPeer=MP.peer;
+  MP.peer=null; MP.hostConn=null; MP.peerOpen=false;
+  try{if(oldPeer)oldPeer.destroy()}catch(e){}
+  var delays=[800,1600,3000,5000,7000];
+  if(MP.joinTries<6&&Date.now()<MP.joinDeadline){
+    var delay=delays[Math.min(MP.joinTries-1,delays.length-1)];
+    mpSetStatus("Room not found yet. Retrying in a few seconds, try "+(MP.joinTries+1)+" of 6. Ask your friend to keep the room tab open.");
+    mpRenderRoom();
+    MP.connectTimer=setTimeout(function(){
+      if(MP.active&&MP.role==="guest"&&!MP.joined&&!MP.intentionalLeave)
+        mpGuestConnect(code);
+    },delay);
+    return;
+  }
+  mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
+  mpRenderRoom();
+}
+
 function mpHostGone(){
   if(!MP.active||MP.role!=="guest"||MP.intentionalLeave)return;
   var wasJoined=MP.joined;
-  clearTimeout(MP.connectTimer);
+  clearTimeout(MP.connectTimer); clearInterval(MP.joinResendTimer);
+  clearTimeout(MP.reconnectTimer); MP.reconnectTimer=null;
   if(!wasJoined){
     mpSetStatus("Room not found or the host is offline. Check the code, and ask your friend to keep the room tab open.",true);
     mpRenderRoom();
@@ -2649,7 +2826,12 @@ function mpHostData(conn,msg){
 }
 function mpHostJoin(conn,msg){
   var id=conn.peer;
-  if(mpPlayer(id)){mpSendStateTo(id);return}
+  if(mpPlayer(id)){
+    MP.conns[id]=conn;
+    mpSendTo(id,{t:"welcome",myId:id,code:MP.code});
+    mpBroadcastState();
+    return;
+  }
   if(MP.players.length>=MP_MAX){
     try{conn.send({t:"error",msg:"This room is full. It already has 8 players."})}catch(e){}
     setTimeout(function(){try{conn.close()}catch(e){}},400);
@@ -2707,13 +2889,13 @@ function mpGuestData(msg){
   if(!MP.active||MP.role!=="guest"||!msg||!msg.t)return;
   if(msg.t==="welcome"){
     MP.myId=msg.myId; MP.code=msg.code||MP.code; MP.joined=true;
-    clearTimeout(MP.connectTimer);
+    clearTimeout(MP.connectTimer); clearInterval(MP.joinResendTimer);
     mpSetStatus("You are in. Waiting for the host to start the game.");
     sfx.pick();
   }
   else if(msg.t==="state")mpApplyState(mpSanitizeState(msg));
   else if(msg.t==="error"){
-    clearTimeout(MP.connectTimer);
+    clearTimeout(MP.connectTimer); clearInterval(MP.joinResendTimer);
     mpSetStatus(mpStr(msg.msg,160)||"Could not join this room.",true);
     MP.joined=false; MP.intentionalLeave=true;
     mpRenderRoom();
@@ -3538,6 +3720,11 @@ if(roomSoundBtn){
     roomSoundBtn.innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;
   });
 }
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)mpBrokerKick();
+});
+window.addEventListener("online",mpBrokerKick);
+window.addEventListener("focus",mpBrokerKick);
 window.addEventListener("beforeunload",function(){
   if(!MP.active)return;
   if(mpIsHost())mpBroadcast({t:"hostLeft"});
